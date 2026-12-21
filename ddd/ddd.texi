@@ -87,7 +87,7 @@
     /Title (Debugging with DDD)
     /Author (Andreas Zeller et. al.)
     /Subject (DDD - the Data Display Debugger)
-    /Keywords (Bash Debugging Debugger DDD GNU GDB JDB GNU Make
+    /Keywords (Bash Debugging Debugger DDD GNU GDB GNU Make
                Perl)
 }
 @end iftex
@@ -314,7 +314,6 @@ Invoking @value{DDD}
 Inferior Debugger Options
 
 * GDB Options::                 
-* JDB Options::                 
 * Perl Options::                
 * Bash Options::                
 * GNU Make Options::                
@@ -345,7 +344,6 @@ Customizing Interaction with the Inferior Debugger
 Initializing the Inferior Debugger
 
 * GDB Initialization::          
-* JDB Initialization::          
 * Perl Initialization::         
 * Bash Initialization::         
 * Finding a Place to Start::    
@@ -674,7 +672,6 @@ Getting Diagnostics
 Configuration Notes
 
 * GDB::                         Using @DDD{} with @GDB{}
-* JDB::                         Using @DDD{} with @JDB{}
 * Perl::                        Using @DDD{} with Perl
 * Bash::                        Using @DDD{} with Bash
 * Make::                        Using @DDD{} with GNU Make
@@ -779,13 +776,6 @@ for @DDD{}.  @GDB{} supports native executables binaries originally
 written in C, C++, Objective-C, OpenCL, D, Modula-2, Rust, Go, Pascal, Ada, and
 FORTRAN.  (see @uref{https://sourceware.org/gdb/onlinedocs/gdb/Languages.html, , Using @GDB{} with Different Languages in Debugging with @GDB{}}, for
 information on language support in @GDB{}.)
-
-@item
-@cindex @acronym{JDB}
-@cindex Java
-To debug @emph{Java byte code programs}, you can use @DDD{} with
-@dfn{@JDB{}}, the Java debugger, as of @JDK{} 1.1 and later.
-(@DDD{} has been tested with @JDK{} 1.1 and @JDK{} 1.2.)
 
 @item
 @cindex Bash
@@ -1599,8 +1589,8 @@ Normally, the inferior debugger is determined by the program to analyze:
 
 @itemize @bullet
 @item 
-If the program requires a specific interpreter, such as Bash, Java,
-GNU Make, or Perl, then you should use a Bash, @JDB{}, GNU Make, or
+If the program requires a specific interpreter, such as Bash,
+GNU Make, or Perl, then you should use a Bash, GNU Make, or
 Perl inferior debugger.
 
 Use
@@ -1611,10 +1601,6 @@ Use
 @value{ddd} --interpreter='@emph{path-to-debugger-bash} --debugger' @var{program}
 @end example
 
-@cindex @acronym{JDB}, invoking @DDD{} with
-@example
-@value{ddd} --jdb @var{program}
-@end example
 
 @cindex GNU Make, invoking @DDD{} with
 @example
@@ -1628,7 +1614,7 @@ Use
 @end example
 
 @noindent
-to run @DDD{} with @JDB{}, Perl, Bash, or GNU Make as an inferior
+to run @DDD{} with Perl, Bash, or GNU Make as an inferior
 debugger.
 
 @item
@@ -1653,7 +1639,7 @@ the inferior debugger:
 
 @itemize @bullet
 @item
-If @var{program} is a Perl or Bash script, a Makefile, or a Java class,
+If @var{program} is a Perl or Bash script or a Makefile,
 @DDD{} will invoke the appropriate debugger.
 
 @item
@@ -1742,12 +1728,11 @@ for details.
 
 @item --debugger @var{name}
 @pindex gdb
-@pindex jdb
 @pindex mdb
 @pindex perl
 Invoke the inferior debugger @var{name}.  This is useful if you have
 several debugger versions around, or if the inferior debugger cannot be
-invoked under its usual name (i.e. @command{gdb}, @command{jdb}, or
+invoked under its usual name (i.e. @command{gdb} or
 @command{perl}).
 
 This option can also be used to pass options to the inferior debugger
@@ -1756,7 +1741,7 @@ that would otherwise conflict with @DDD{} options.
 @noindent
 If you use the @option{--debugger} option, be sure that the type of
 inferior debugger is specified as well.  That is, use one of the options
-@option{--gdb}, @option{--jdb}, or @option{--perl} (unless the default
+@option{--gdb} or @option{--perl} (unless the default
 setting works fine).
 
 Giving this option is equivalent to setting the @DDD{}
@@ -1860,14 +1845,6 @@ details.
 Giving this option is equivalent to setting the @DDD{}
 @samp{debuggerHost} resource to @var{hostname}.  @xref{Remote Debugger},
 for details.
-
-@item --jdb
-Run @JDB{} as inferior debugger.
-
-Giving this option is equivalent to setting the @DDD{}
-@samp{debugger} resource to @samp{jdb}.  @xref{Customizing Debugger Interaction},
-for details.
-
 
 @item --license
 @cindex License, showing on standard output
@@ -2200,7 +2177,6 @@ work as expected, please lookup the appropriate reference.
 
 @menu
 * GDB Options::                 
-* JDB Options::                 
 * Bash Options::                
 * GNU Make Options::                
 * Perl Options::                
@@ -2257,128 +2233,6 @@ Read symbols from @var{symfile}.
 @xref{Invoking GDB, Invoking GDB, Invoking GDB, gdb, Debugging with
 GDB}, for further options that can be used with @GDB{}.
 
-
-@node JDB Options
-@subsubsection JDB Options
-
-@subsubheading JDB as of JDK 1.2
-
-The following @JDB{} options are useful when using @DDD{} with @JDB{}
-(from @JDK{} 1.2) as inferior debugger.
-
-@table @option
-@item -attach @var{address}
-@cindex VM
-@cindex virtual machine
-attach to a running virtual machine (VM)
-at @var{address} using standard connector
-
-@item -listen @var{address}
-wait for a running VM to connect at @var{address} using standard connector
-
-@item -listenany
-wait for a running VM to connect at any available address using 
-standard connector
-
-@item -launch
-launch VM immediately instead of waiting for @samp{run} command
-@end table
-
-These @JDB{} options are forwarded to the debuggee:
-
-@table @option
-@item -verbose[:class|gc|jni]
-@itemx -v
-Turn on verbose mode.
-
-@item -D@var{name}=@var{value}
-Set the system property @var{name} to @var{value}.
-
-@item -classpath @var{path}
-List directories in which to look for classes.  @var{path} is a list of 
-directories separated by colons.
-
-@item -X @var{option}
-Non-standard target VM option
-@end table
-
-
-
-@subsubheading JDB as of JDK 1.1
-
-The following @JDB{} options are useful when using @DDD{} with @JDB{}
-(from @JDK{} 1.1) as inferior debugger.
-
-@table @option
-@item -host @var{hostname}
-host machine of interpreter to attach to
-
-@item -password @var{psswd}
-password of interpreter to attach to (from @option{-debug})
-@end table
-
-These @JDB{} options are forwarded to the debuggee:
-
-@table @option
-@item -verbose
-@itemx -v
-Turn on verbose mode.
-
-@item -debug
-Enable remote Java debugging,
-
-@item -noasyncgc
-Don't allow asynchronous garbage collection.
-
-@item -verbosegc
-Print a message when garbage collection occurs.
-
-@item -noclassgc
-Disable class garbage collection.
-
-@item -checksource
-@itemx -cs
-Check if source is newer when loading classes.
-
-@item -ss @var{number}
-Set the maximum native stack size for any thread.
-
-@item -oss @var{number}
-Set the maximum Java stack size for any thread.
-
-@item -ms @var{number}
-Set the initial Java heap size.
-
-@item -mx @var{number}
-Set the maximum Java heap size.
-
-@item -D@var{name}=@var{value}
-Set the system property @var{name} to @var{value}.
-
-@item -classpath @var{path}
-List directories in which to look for classes.  @var{path} is a list of 
-directories separated by colons.
-
-@item -prof
-@itemx -prof:@var{file}
-@flindex java.prof
-Output profiling data to @file{./java.prof}.  If @var{file} is given,
-write the data to @file{./@var{file}}.
-
-@item -verify
-Verify all classes when read in.
-
-@item -verifyremote
-Verify classes read in over the network (default).
-
-@item -noverify
-Do not verify any class.
-
-@item -dbgtrace
-Print info for debugging @JDB{}.
-@end table
-
-Further options can be found in the @JDB{} documentation.
 
 @node Bash Options
 @subsubsection Bash Options
@@ -3002,7 +2856,6 @@ The type of the inferior debugger to invoke
 This resource is usually set through the 
 @option{--bash}, 
 @option{--gdb}, 
-@option{--jdb}, 
 @option{--make},  and
 @option{--perl},
 options; @xref{Options}, for details.
@@ -3029,7 +2882,6 @@ inferior debugger (@pxref{Customizing}).
 @menu
 * Bash Initialization::         
 * GDB Initialization::          
-* JDB Initialization::          
 * GNU Make Initialization::         
 * Perl Initialization::         
 * Finding a Place to Start::    
@@ -3105,23 +2957,6 @@ startup (especially if you have several user-defined commands).  If
 @end defvr
 
 
-
-@node JDB Initialization
-@subsubsection JDB Initialization
-
-@defvr Resource jdbInitCommands (class InitCommands)
-This string contains a list of newline-separated commands that are
-initially sent to @JDB{}.  This resource may be used to customize
-@JDB{}.  By default, it is empty.
-@end defvr
-
-@defvr Resource jdbSettings (class Settings)
-This string contains a list of newline-separated commands that are
-also initially sent to @JDB{}.  By default, it is empty.
-
-This resource is used by @DDD{} to save and restore @JDB{}
-settings.
-@end defvr
 
 @node GNU Make Initialization
 @subsubsection GNU Make Initialization
@@ -3456,11 +3291,9 @@ as exiting @DDD{}.
 
 @table @code
 @item Open Program
-@itemx Open Class
 @kindex Ctrl+O
 @lbindex Open Program
-@lbindex Open Class
-Open a program or class to be debugged (@key{Ctrl+O}).  @xref{Opening
+Open a program to be debugged (@key{Ctrl+O}).  @xref{Opening
 Programs}, for details.
 
 @item Open Recent
@@ -3618,7 +3451,6 @@ for details.
 @item Debugger Settings
 @lbindex Debugger Settings
 @lbindex GDB Settings
-@lbindex JDB Settings
 @lbindex Perl Settings
 Allows you to customize the inferior debugger.  @xref{Debugger
 Settings}, for details.
@@ -3653,7 +3485,6 @@ Execution Window}, for details.
 
 @item Debugger Console
 @lbindex GDB Console
-@lbindex JDB Console
 @lbindex Perl Console
 @lbindex Bash Console
 @lbindex GNU Make Console
@@ -4157,7 +3988,6 @@ Shows what's new in this @DDD{} release.
 @lbindex Bash Reference
 @lbindex Debugger Reference
 @lbindex GDB Reference
-@lbindex JDB Reference
 @lbindex Perl Reference
 Shows the on-line documentation for the inferior debugger.
 
@@ -4722,7 +4552,6 @@ Of course, you can always refer to the @emph{on-line documentation}:
 @item
 @lbindex Debugger Reference
 @lbindex GDB Reference
-@lbindex JDB Reference
 @lbindex Perl Reference
 @lbindex Bash Reference
 @samp{Help @result{} Debugger Reference} shows you the
@@ -5530,17 +5359,12 @@ sources.
 @node Opening Programs
 @subsection Opening Programs
 @cindex Program, opening
-@cindex Class, opening
 @lbindex Open Program
 @lbindex Open
 
 To open a program to be debugged, select @samp{File @result{} Open
 Program}.
 Click on @samp{Open} to open the program
-
-@lbindex Open Class
-In @JDB{}, select @samp{File @result{} Open Class} instead.  This gives you
-a list of available classes to choose from.
 
 @ifnotinfo
 @sp 1
@@ -5549,8 +5373,8 @@ a list of available classes to choose from.
 @end ifnotinfo
 
 @lbindex Open Recent
-To re-open a recently debugged program or class, select @samp{File
-@result{} Open Recent} and choose a program or class from the list.
+To re-open a recently debugged program, select @samp{File
+@result{} Open Recent} and choose a program from the list.
 
 If no sources are found, @xref{Source Path}, for specifying source
 directories.
@@ -5561,8 +5385,8 @@ directories.
 @cindex Core dump, opening
 
 If a previous run of the program has crashed and you want to find out
-why, you can have @DDD{} examine its @dfn{core dump}.@footnote{@JDB{},
-Perl, and Bash do not support core dumps.}
+why, you can have @DDD{} examine its @dfn{core dump}.@footnote{Perl
+and Bash do not support core dumps.}
 
 @lbindex Open
 To open a core dump for the program, select @samp{File @result{} Open
@@ -5778,11 +5602,6 @@ files}).
 If @samp{Debugger Settings} has no suitable entry, you can also specify
 a source path for the inferior debugger when invoking @DDD{}.
 @xref{Inferior Debugger Options}, for details.
-
-@enindex CLASSPATH
-When using @JDB{}, you can set the @env{CLASSPATH} environment variable to
-specify directories where @JDB{} (and @DDD{}) should search for
-classes.
 
 If @value{DDD} does not find a source file for any reason, check the
 following issues:
@@ -6158,8 +5977,7 @@ breakpoint while holding @key{Ctrl}.
 Rather than deleting a breakpoint or watchpoint, you might prefer to
 @dfn{disable} it.  This makes the breakpoint inoperative as if it had
 been deleted, but remembers the information on the breakpoint so that
-you can @dfn{enable} it again later.@footnote{@JDB{} does not support
-breakpoint disabling.}
+you can @dfn{enable} it again later.
 
 @lbindex Disable Breakpoint
 @lbindex Enable Breakpoint
@@ -6193,7 +6011,7 @@ button to get a popup menu.
 @cindex Breakpoint, temporary
 
 A @dfn{temporary breakpoint} is immediately deleted as soon as it is
-reached.@footnote{@JDB{} does not support temporary breakpoints.}
+reached.
 
 @lbindex Set Temporary Breakpoint
 To set a temporary breakpoint, press @emph{mouse button 3} on the left
@@ -6310,7 +6128,7 @@ your program reaches it.
 
 @lbindex Ignore Count
 In the field @samp{Ignore Count} of the @samp{Breakpoint Properties}
-panel, you can specify the breakpoint ignore count.@footnote{@JDB{}, Perl
+panel, you can specify the breakpoint ignore count.@footnote{Perl
 does not support breakpoint ignore counts.}
 
 If a breakpoint has a positive ignore count and a condition, the
@@ -6326,7 +6144,7 @@ condition is not checked.  Once the ignore count reaches zero,
 You can give any breakpoint (or watchpoint) a series of @DDD{}
 commands to execute when your program stops due to that breakpoint.  For
 example, you might want to print the values of certain expressions, or
-enable other breakpoints.@footnote{@JDB{} does not support breakpoint commands.}
+enable other breakpoints.
 
 Using the @samp{Commands} buttons of the @samp{Breakpoint Properties}
 panel, you can edit commands to be executed when the breakpoint is hit.
@@ -6489,7 +6307,7 @@ Otherwise, enter the variable name in the argument field.  Click on the
 @samp{Watch} button to set a watchpoint there.
 
 @lbindex Watch
-Using @GDB{} and @JDB{} 1.2, you can set different types of watchpoints.
+Using @GDB{}, you can set different types of watchpoints.
 Click and hold @emph{mouse button 1} on the @samp{Watch} button to get a
 menu.
 
@@ -6864,7 +6682,7 @@ line.
 By default, input and output of your program go to the debugger console.
 As an alternative, @DDD{} can also invoke an @dfn{execution
 window}, where the program terminal input and output is
-shown.@footnote{The execution window is not available in @JDB{}.}
+shown.
 
 To activate the execution window, select @samp{Program @result{} Run in
 Execution Window}.
@@ -6942,7 +6760,7 @@ executed in the console window.
 
 If the debugged program is already running in some process, you can
 @dfn{attach} to this process (instead of starting a new one with
-@samp{Run}).@footnote{@JDB{}, Perl, and Bash do not support
+@samp{Run}).@footnote{Perl and Bash do not support
 attaching the debugger to running processes.}
 
 @lbindex Attach
@@ -7162,7 +6980,7 @@ executed, in order to examine its execution in more detail.
 To set the execution position to the current location, use @samp{Set
 Execution Position} from the breakpoint popup menu.  This item is also
 accessible by pressing and holding the @samp{Break/Clear}
-button.@footnote{@JDB{}, Perl, and Bash do not support
+button.@footnote{Perl and Bash do not support
 altering the execution position.}
 
 @cindex Execution position, dragging
@@ -7415,7 +7233,7 @@ For debugging purposes, @DDD{} lets you display the list of threads
 currently active in your program and lets you select the @emph{current
 thread}---the thread which is the focus of debugging.  @DDD{} shows
 all program information from the perspective of the current
-thread.@footnote{Currently, threads are supported in @GDB{} and @JDB{} only.}
+thread.@footnote{Currently, threads are supported in @GDB{} only.}
 
 @ifnotinfo
 @sp 1
@@ -7428,19 +7246,7 @@ To view all currently active threads in your program, select
 @samp{Status @result{} Threads}.  The current thread is highlighted.
 Select any thread to make it the current thread.
 
-Using @JDB{}, additional functionality is available:
-
-@itemize @bullet
-@item
-Select a @emph{thread group} to switch between viewing all threads and
-the threads of the selected thread group;
-@item
-Click on @samp{Suspend} to suspend execution of the selected threads;
-@item
-Click on @samp{Resume} to resume execution of the selected threads.
-@end itemize
-
-For more information on threads, see the @JDB{} and @GDB{} documentation
+For more information on threads, see the @GDB{} documentation
 (@pxref{Threads, Debugging programs with multiple threads, Debugging
 Programs with Multiple Threads, gdb, Debugging with @GDB{}}).
 
@@ -8048,7 +7854,7 @@ How structs are to be oriented.  Possible values are @samp{XmVERTICAL}
 @cindex Arguments, displaying
 
 You can display all local variables at once by choosing @samp{Data
-@result{} Display Local Variables}.  When using @JDB{} or Perl,
+@result{} Display Local Variables}.  When using Perl,
 this displays all local variables, including the arguments of the
 current function.  When using @GDB{}, function arguments are
 contained in a separate display, activated by @samp{Data @result{}
@@ -8551,7 +8357,7 @@ array of one-dimensional arrays, each aligned on its own.
 @lbindex Set
 
 During program execution, you can change the values of arbitrary
-variables.@footnote{@JDB{} 1.1 does not support changing variable values.}
+variables.
 
 To change the value of a variable, enter its name in @samp{()}---for
 instance, by selecting an occurrence or a display.  Then, click on the
@@ -8838,12 +8644,6 @@ Buttons}, for details.}, the string before the delimiter is used as
 Otherwise, the label is @samp{Display @var{expression}}.  Upon
 activation, the string @samp{()} in @var{expression} is replaced by the
 name of the currently selected display.
-@end defvr
-
-@defvr Resource jdbDisplayShortcuts (class DisplayShortcuts)
-A newline-separated list of display expressions to be included in the
-@samp{New Display} menu for @JDB{}.  See the description of
-@samp{gdbDisplayShortcuts}, above.
 @end defvr
 
 @defvr Resource perlDisplayShortcuts (class DisplayShortcuts)
@@ -10364,7 +10164,6 @@ interface of the inferior debugger.  Enter commands at the
 @emph{debugger prompt}---that is, 
 @samp{(gdb)} for @GDB{},
 @samp{bashdb<>} for Bash,
-@samp{>} @samp{@var{thread}[@var{depth}]} for @JDB{},
 @samp{mdb<>} for the GNU Make debugger, 
 or @samp{DB<>} for Perl,
 You can use arbitrary debugger commands; use the
@@ -12068,7 +11867,6 @@ on standard output.  Default is @samp{off}.  @xref{Options}, for the
 @menu
 * GDB::                         Using @DDD{} with @GDB{}
 * Bash::                        Using @DDD{} with Bash
-* JDB::                         Using @DDD{} with @JDB{}
 * Make::                        Using @DDD{} with GNU Make
 * Perl::                        Using @DDD{} with Perl
 @end menu
@@ -12123,25 +11921,6 @@ Pay special attention when the prompt has extra angle brackets (a
 nested shell) or has any parenthesis (is in a subshell). Quitting may
 merely exit out of one of these nested (sub)shells rather than leave
 the program.
-
-@node JDB
-@section Using @value{DDD} with JDB
-
-There is no automatic data display in @JDB{}.  As a workaround,
-@DDD{} uses the @samp{dump} command to access data values.
-This means that variable names are interpreted according to the
-current frame; variables outside the current frame cannot be
-displayed.
-
-In @JDB{} 1.1, the @samp{dump} and @samp{print} commands do not support
-expression evaluation.  Hence, you cannot display arbitrary expressions.
-
-Parsing of @JDB{} output is quite CPU-intensive, due to the
-recognition of asynchronous prompts (any thread may output anything at
-any time, including prompts).  Hence, a program producing much console
-output is likely to slow down @DDD{} considerably.  In such a
-case, have the program run with @option{-debug} in a separate window and
-attach @JDB{} to it using the @option{-passwd} option.
 
 @node Make
 @section Using @value{DDD} with GNU Make

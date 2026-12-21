@@ -101,7 +101,6 @@ void show_invocation(const string& gdb_command, std::ostream& os)
     static const char *options_string[] = {
 	"  --bash             Invoke Bash as inferior debugger.",
 	"  --gdb              Invoke GDB as inferior debugger.",
-	"  --jdb              Invoke JDB as inferior debugger.",
 	"  --make             Invoke remake (GNU Make) inferior debugger.",
 	"  --perl             Invoke Perl as inferior debugger.",
 	"  --debugger CMD     Invoke inferior debugger as CMD.",
@@ -178,15 +177,6 @@ void show_invocation(const string& gdb_command, std::ostream& os)
 	}
 	break;
     }
-
-    case JDB:
-    {
-	title = "JDB";
-	base  = "JDB, the Java debugger.";
-	options.push_back("  [JDB options]      Pass option to JDB.");
-	args = "[class]";
-    }
-    break;
 
     case MAKE:
     {

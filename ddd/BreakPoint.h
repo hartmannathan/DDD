@@ -148,7 +148,6 @@ protected:
 public:
     void process_bash(string& info_output);
     void process_gdb(string& info_output);
-    void process_jdb(string& info_output);
     void process_perl(string& info_output);
 
     // Create new breakpoint from INFO_OUTPUT.  ARG denotes the

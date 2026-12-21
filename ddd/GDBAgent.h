@@ -56,7 +56,7 @@ class BreakPoint;
 // Debugger types
 //-----------------------------------------------------------------------------
 
-enum DebuggerType {DEBUGGER_INVALID = -1, BASH, GDB, JDB, PERL, MAKE };
+enum DebuggerType {DEBUGGER_INVALID = -1, BASH, GDB, PERL, MAKE };
 
 //-----------------------------------------------------------------------------
 // Program language
@@ -127,8 +127,7 @@ const unsigned ReplyRequired    = LanguageChanged + 1;
 const unsigned YesNoRequired    = ReplyRequired + 1;
 const unsigned EchoDetected     = YesNoRequired + 1;
 const unsigned AsyncAnswer      = EchoDetected + 1;
-const unsigned ExceptionState   = AsyncAnswer + 1;
-const unsigned Recording        = ExceptionState + 1;
+const unsigned Recording        = AsyncAnswer + 1;
 const unsigned GDBAgent_NTypes  = Recording + 1;
 
 // Handler info
@@ -174,7 +173,6 @@ protected:
     bool _has_err_redirection;
     bool _has_examine_command;
     bool _has_attach_command;
-    bool _has_debug_command;
     bool _has_unwatch_command;
     bool _break_info_has_address;
     bool _break_info_has_function;
@@ -192,8 +190,6 @@ protected:
     string last_written;	// Last command sent
     string _title;		// Name of debugger
     int echoed_characters;      // # of echoed characters so far (-1: no echo)
-
-    bool exception_state;	// True if exception encountered
 
     GDBAgent& operator = (const GDBAgent&);
 
@@ -339,10 +335,6 @@ public:
     bool has_attach_command() const   { return _has_attach_command; }
     bool has_attach_command(bool val) { return _has_attach_command = val; }
 
-    // True if debugger has `debug' command
-    bool has_debug_command() const   { return _has_debug_command; }
-    bool has_debug_command(bool val) { return _has_debug_command = val; }
-
     // True if debugger has 'unwatch' command
     bool has_unwatch_command() const   { return _has_unwatch_command; }
     bool has_unwatch_command(bool val) { return _has_unwatch_command = val; }
@@ -428,8 +420,7 @@ public:
     // True if debugger supports assignments
     bool has_assign_command() const
     {
-	// All debuggers except JDB 1.1 can assign
-	return !(type() == JDB && has_debug_command());
+	return true;
     }
 
     // True if debugger supports calling system functions
@@ -442,12 +433,6 @@ public:
     bool has_exec_files() const
     {
 	return type() == GDB;
-    }
-
-    // True if debugger supports loading and examining classes
-    bool has_classes() const
-    {
-	return type() == JDB;
     }
 
     // True if debugger supports loading and examining core files
@@ -501,13 +486,13 @@ public:
     // True if debugger has typed pointers, as in `(TYPE)0x0'
     bool has_typed_pointers() const
     {
-	return type() == GDB || type() == JDB;
+	return type() == GDB;
     }
 
     // True if debugger has typed structs, as in `(TYPE)0x1234 { ... }'
     bool has_typed_structs() const
     {
-	return type() == JDB;
+	return false;
     }
 
     // True if debugger can use quotes for complex expressions
@@ -547,19 +532,19 @@ public:
     // True if debugger supports breakpoint conditions
     bool has_conditions() const
     {
-	return has_condition_command() || type() != JDB;
+	return true;
     }
 
     // True if debugger can disable breakpoints
     bool can_disable() const
     {
-	return has_disable_command() || has_conditions();
+	return true;
     }
 
     // True if debugger can enable breakpoints
     bool can_enable() const
     {
-	return has_enable_command() || has_conditions();
+	return true;
     }
 
     // True if a minimum indent is required.  This is true for
@@ -709,14 +694,6 @@ public:
 	/* Unused */ (void (answer));
     }
     bool ends_with_yn(const string& answer) const;
-
-    // True if exception error message
-    virtual bool is_exception_answer(const string& answer) const
-    { 
-	/* Unused */ (void (answer));
-	return false;
-    }
-    void set_exception_state(bool state);
 
     // Return target init commands
     virtual string init_commands() const { return ""; }

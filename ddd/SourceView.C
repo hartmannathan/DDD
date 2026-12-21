@@ -110,7 +110,6 @@ char SourceView_rcsid[] =
 #include "history.h"
 #include "index.h"
 #include "base/isid.h"
-#include "java.h"
 #include "logo.h"
 #include "base/misc.h"
 #include "mydialogs.h"
@@ -367,7 +366,6 @@ std::map<string, int> SourceView::recent_source_lines;
 std::map<string, int> SourceView::recent_source_top_lines;
 
 string SourceView::current_pwd        = cwd();
-string SourceView::current_class_path = NO_GDB_ANSWER;
 
 string SourceView::last_execution_file = "";
 int    SourceView::last_execution_line = 0;
@@ -634,7 +632,6 @@ void SourceView::temp_n_cont(const string& a)
     
     case BASH: 
     case MAKE: 
-    case JDB:
     {
         int old_max_breakpoint_number_seen = gdb->max_breakpoint_number_seen;
 
@@ -708,7 +705,6 @@ bool SourceView::move_pc(const string& a)
             break;
 
         case BASH:
-        case JDB:
         case MAKE:
         case PERL:
         case DEBUGGER_INVALID:
@@ -723,7 +719,7 @@ bool SourceView::move_pc(const string& a)
 
         return true;
     }
-    else if (gdb->type() != JDB && gdb->has_assign_command())
+    else if (gdb->has_assign_command())
     {
         // Try the `set $pc = ADDR' alternative.
         if (address.contains('*', 0))
@@ -956,9 +952,6 @@ string SourceView::full_path(string file)
 
 bool SourceView::file_matches(const string& file1, const string& file2)
 {
-    if (gdb->type() == JDB)
-        return file1 == file2;
-
     if (gdb->type() == GDB || gdb->type() == MAKE || app_data.use_source_path)
     {
         if (file1 == file2 || full_path(file1) == full_path(file2))
@@ -982,10 +975,7 @@ bool SourceView::file_matches(const string& file1, const string& file2)
 
 bool SourceView::is_current_file(const string& file)
 {
-    if (gdb->type() == JDB)
-        return file == sourcecode.current_source_name();
-    else
-        return file_matches(file, sourcecode.get_filename());
+    return file_matches(file, sourcecode.get_filename());
 }
 
 bool SourceView::base_matches(const string& file1, const string& file2)
@@ -1232,11 +1222,7 @@ void SourceView::reload()
     if (sourcecode.get_filename().empty())
         return;
 
-    string file;
-    if (gdb->type() == JDB)
-        file = line_of_cursor();
-    else
-        file = file_of_cursor();
+    string file = file_of_cursor();
 
     string line = file.after(':');
     file        = file.before(':');
@@ -2751,13 +2737,10 @@ void SourceView::create_shells()
     XtUnmanageChild(XmSelectionBoxGetChild(thread_dialog_w, 
                                            XmDIALOG_SELECTION_LABEL));
 
-    if (gdb->type() != JDB)
-    {
-        XtUnmanageChild(XmSelectionBoxGetChild(thread_dialog_w, 
-                                               XmDIALOG_OK_BUTTON));
-        XtUnmanageChild(XmSelectionBoxGetChild(thread_dialog_w, 
-                                               XmDIALOG_APPLY_BUTTON));
-    }
+    XtUnmanageChild(XmSelectionBoxGetChild(thread_dialog_w,
+                                            XmDIALOG_OK_BUTTON));
+    XtUnmanageChild(XmSelectionBoxGetChild(thread_dialog_w,
+                                            XmDIALOG_APPLY_BUTTON));
 
     arg = 0;
     thread_list_w = XmSelectionBoxGetChild(thread_dialog_w, XmDIALOG_LIST);
@@ -2778,10 +2761,6 @@ void SourceView::create_shells()
                   XmNcancelCallback, UnmanageThisCB, thread_dialog_w);
     XtAddCallback(thread_dialog_w,
                   XmNcancelCallback, ThreadDialogPoppedDownCB, 0);
-    XtAddCallback(thread_dialog_w,
-                  XmNokCallback,     ThreadCommandCB, XtPointer("suspend"));
-    XtAddCallback(thread_dialog_w,
-                  XmNapplyCallback,  ThreadCommandCB, XtPointer("resume"));
     XtAddCallback(thread_dialog_w,
                   XmNhelpCallback, ImmediateHelpCB, 0);
 
@@ -2967,26 +2946,6 @@ void SourceView::show_position(string position, bool silent)
     // Have window scroll to correct position
     if (is_current_file(file_name))
     {
-        if (line == 0 && gdb->type() == JDB)
-        {
-            // Scroll to current class
-            int pos = java_class_start(sourcecode.get_source(), sourcecode.current_source_name());
-
-            if (pos >= 0)
-            {
-                int line_nr = 0;
-                bool in_text;
-                int bp_nr;
-                string address;
-
-                if (get_line_of_pos(source_text_w, pos, line_nr, address, 
-                                    in_text, bp_nr))
-                {
-                    line = line_nr;
-                }
-            }
-        }
-           
         if (line > 0 && line <= sourcecode.get_num_lines())
         {
             add_position_to_history(file_name, line, false);
@@ -3026,7 +2985,6 @@ void SourceView::process_info_bp (string& info_output,
         }
         break;
 
-    case JDB:
     case PERL:
     case DEBUGGER_INVALID:
         break;
@@ -3062,7 +3020,6 @@ void SourceView::process_info_line_main(string& info_output)
     case BASH:
     case GDB:
     case MAKE:
-    case JDB:
     case PERL:
     {
         PosBuffer pos_buffer;
@@ -3194,10 +3151,6 @@ void SourceView::lookup(string s, bool silent)
                 break;
             }
                 
-            case JDB:
-                show_position(sourcecode.current_source_name() + ":" + itostring(line));
-                break;
-
             case BASH:
             case MAKE:
             case PERL:
@@ -3274,14 +3227,6 @@ void SourceView::lookup(string s, bool silent)
 
         case MAKE: break;  // Not implimented yet.
           
-        case JDB:
-        {
-            string pos = dbx_lookup(s, silent);
-            if (!pos.empty())
-                show_position(pos);
-            break;
-        }
-
         case DEBUGGER_INVALID:
             break;
         }
@@ -3327,7 +3272,6 @@ void SourceView::add_position_to_history(const string& file_name, int line,
     switch (gdb->type())
     {
     case GDB:
-    case JDB:
         // Use source names instead.
         sourcecode.get_source_from_file(file_name,source_name);
         break;
@@ -3439,7 +3383,6 @@ void SourceView::process_pwd(string& pwd_output)
             }
             // FALL THROUGH
 
-        case JDB:
         case PERL:
             if (pwd.contains('/', 0) && !pwd.contains(" "))
             {
@@ -3454,50 +3397,6 @@ void SourceView::process_pwd(string& pwd_output)
             break;
         }
     }
-}
-
-
-//-----------------------------------------------------------------------
-// Process current use path
-//-----------------------------------------------------------------------
-
-void SourceView::process_use(string& use_output)
-{
-    if (use_output == NO_GDB_ANSWER)
-        return;
-
-    strip_space(use_output);
-
-    string path_prefix = "";
-    const char *p = getenv("CLASSPATH");
-    if (p != 0)
-        path_prefix = string(p) + ":";
-    if (!use_output.contains(path_prefix, 0))
-        use_output.prepend(path_prefix);
-
-    if (current_class_path != use_output)
-    {
-        current_class_path = use_output;
-        sourcecode.clear_file_cache();
-        reload();
-    }
-}
-
-string SourceView::class_path()
-{
-    if (gdb->type() == JDB && current_class_path == NO_GDB_ANSWER)
-    {
-        string use = gdb_question("use");
-        process_use(use);
-    }
-
-    if (current_class_path == NO_GDB_ANSWER)
-    {
-        const char *p = getenv("CLASSPATH");
-        return p ? p : ".";
-    }
-
-    return current_class_path;
 }
 
 
@@ -4620,10 +4519,6 @@ static string cond_filter(const string& cmd)
         }
         break;
 
-    case JDB:
-        // No conditions in JDB
-        break;
-
     case BASH:
     case MAKE:
     case PERL:
@@ -5319,7 +5214,6 @@ void SourceView::SelectFrameCB (Widget w, XtPointer, XtPointer call_data)
         gdb_command(gdb->frame_command(count - cbs->item_position));
         break;
     
-    case JDB:
     case PERL:
         if (gdb->has_frame_command())
         {
@@ -5371,52 +5265,6 @@ void SourceView::ViewStackFramesCB(Widget, XtPointer, XtPointer)
     refresh_buttons();
 }
 
-#if 0
-// Remove file paths and argument lists from `where' output
-void SourceView::setup_where_line(string& line)
-{
-    if (gdb->type() != JDB)
-    {
-        // Remove file paths (otherwise line can be too long for DBX)
-        //   ... n.b. with templates, line can still be rather long
-#if RUNTIME_REGEX
-        static regex rxfilepath("[^\"\'` /]*/");
-#endif
-        line.gsub(rxfilepath, "");
-    }
-
-    if (gdb->type() != JDB)
-    {
-        // Shorten argument lists `(a = 1, b = 2, ...)' to `()'
-#if RUNTIME_REGEX
-        static regex rxarglist("[(][^0-9][^)]*[)]");
-#endif
-        int start = index(line, rxarglist, "(", -1); // fix bug #33350: Threads window discards function name
-        if (start > 0)
-        {
-            int end = line.index(')', -1);
-            if (end > start)
-                line = line.through(start) + line.from(end);
-        }
-    }
-
-    const int min_width = 40;
-    if (int(line.length()) < min_width)
-        line += replicate(' ', min_width - line.length());
-}
-#endif
-
-// Return current JDB frame; 0 if none
-inline int jdb_frame()
-{
-    return get_positive_nr(gdb->prompt().from("["));
-}
-
-// Return current JDB thread; "" if none
-inline string jdb_thread()
-{
-    return gdb->prompt().before("[");
-}
 
 // Process `where' output
 void SourceView::process_where(const string& where_output)
@@ -5461,12 +5309,7 @@ void SourceView::process_where(const string& where_output)
         BP::setup_where_line(frame_list[i]);
     }
 
-    // JDB does not report frames above the current one.  Hence, we
-    // only update the reported frames and others unchanged.
-    if (gdb->type() == JDB && jdb_frame() != 1)
-        updateLabelList(frame_list_w, frame_list, count);
-    else
-        setLabelList(frame_list_w, frame_list, selected, count, false, false);
+    setLabelList(frame_list_w, frame_list, selected, count, false, false);
     set_frame_pos(0, 0);
 
     delete[] selected;
@@ -5520,10 +5363,6 @@ void SourceView::process_frame(string& frame_output)
             frame_nr = frame_output.after(0);
             break;
 
-        case JDB:
-            frame_nr = frame_output.after("[");
-            break;
-
         case PERL:
         {
             // FIXME
@@ -5534,11 +5373,6 @@ void SourceView::process_frame(string& frame_output)
         }
 
         int frame = get_positive_nr(frame_nr);
-
-        // In GDB, the lowest frame is #0, in DBX and JDB, it is #1
-        if (gdb->type() == JDB)
-            frame--;
-
         process_frame(frame);
     }
     else
@@ -5586,7 +5420,6 @@ void SourceView::process_frame(int frame)
         {
         case BASH:
         case GDB:
-        case JDB:
         case MAKE:
         case PERL:
             pos = count - frame;
@@ -5787,7 +5620,6 @@ void SourceView::SelectRegisterCB (Widget, XtPointer, XtPointer call_data)
 // Thread stuff
 //----------------------------------------------------------------------------
 
-string SourceView::current_threadgroup = "system";
 
 void SourceView::process_threads(string& threads_output)
 {
@@ -5829,72 +5661,6 @@ void SourceView::process_threads(string& threads_output)
         break;
     }
 
-    case JDB:
-    {
-        string current_thread = jdb_thread();
-        current_threadgroup = "";
-        for (int i = 0; i < count; i++)
-        {
-            selected[i] = false;
-            string& item = thread_list[i];
-
-            if (item.contains("Group ", 0))
-            {
-                // Format is: `Group THREADGROUP:'
-
-                if (!current_threadgroup.empty())
-                {
-                    // Multiple threadgroups are shown
-                    current_threadgroup = "system";
-                }
-                else
-                {
-                    current_threadgroup = item.after(" ");
-                    strip_leading_space(current_threadgroup);
-                    current_threadgroup = current_threadgroup.before(":");
-                }
-            }
-            else
-            {
-                // Format is: ` NUMBER. (CLASS)ADDRESS NAME STATE'
-
-                int addr_index = item.index("(");
-                if (addr_index < 0)
-                    addr_index = item.index("0x");
-
-                if (addr_index >= 0)
-                {
-                    // If is the current thread, select it
-                    string thread = item.after("(");
-                    thread = thread.after(" ");
-                    strip_leading_space(thread);
-
-                    if (thread.contains(current_thread + " ", 0))
-                        selected[i] = true;
-
-                    // Leave only ` NUMBER. NAME STATE'
-                    int info_index = addr_index;
-                    while (info_index < int(item.length()) &&
-                           item[info_index] != ' ')
-                        info_index++;
-                    while (info_index < int(item.length()) &&
-                           item[info_index] == ' ')
-                        info_index++;
-                    item = item.before(addr_index) + item.from(info_index);
-
-                    // Give more verbose output on system threads
-                    if (item.contains("runni", -1))
-                        item += "ng";
-                    else if (item.contains("suspe", -1))
-                        item += "nded";
-                    else if (item.contains("cond.", -1))
-                        item += " waiting";
-                }
-            }
-        }
-        break;
-    }
-
     case BASH:
     case MAKE:
     case PERL:
@@ -5913,28 +5679,13 @@ void SourceView::process_threads(string& threads_output)
     delete[] selected;
 }
 
-void SourceView::refresh_threads(bool all_threadgroups)
+void SourceView::refresh_threads()
 {
     switch (gdb->type())
     {
     case GDB:
     {
         string threads = gdb_question("info threads");
-        process_threads(threads);
-        break;
-    }
-    case JDB:
-    {
-        if (all_threadgroups)
-        {
-            // In JDB, `threadgroup system' seems to make `threads' list
-            // the threads of *all* threadgroups, not only system threads.
-            // This command will also automatically trigger an update.
-            gdb_command(string("threadgroup system"));
-            syncCommandQueue();
-        }
-
-        string threads = gdb_question("threads");
         process_threads(threads);
         break;
     }
@@ -5950,7 +5701,7 @@ void SourceView::refresh_threads(bool all_threadgroups)
 
 void SourceView::ViewThreadsCB(Widget, XtPointer, XtPointer)
 {
-    refresh_threads(true);
+    refresh_threads();
     manage_and_raise(thread_dialog_w);
     thread_dialog_popped_up = true;
 }
@@ -5958,20 +5709,6 @@ void SourceView::ViewThreadsCB(Widget, XtPointer, XtPointer)
 void SourceView::ThreadDialogPoppedDownCB(Widget, XtPointer, XtPointer)
 {
     thread_dialog_popped_up = false;
-}
-
-void SourceView::ThreadCommandCB(Widget, XtPointer client_data, XtPointer)
-{
-    string command = (char *)client_data;
-
-    // Get the selected threads
-    std::vector<int> threads;
-    getItemNumbers(thread_list_w, threads);
-
-    for (int i = 0; i < int(threads.size()); i++)
-        command += " " + itostring(threads[i]);
-
-    gdb_command(command);
 }
 
 void SourceView::SelectThreadCB(Widget, XtPointer, XtPointer)
@@ -5984,47 +5721,6 @@ void SourceView::SelectThreadCB(Widget, XtPointer, XtPointer)
     {
         // Make single thread the default thread.
         gdb_command("thread " + itostring(threads[0]));
-    }
-    else if (threads.size() == 0 && gdb->type() == JDB)
-    {
-        // Check if we have selected a threadgroup
-        XmStringTable selected_items;
-        int selected_items_count = 0;
-
-        XtVaGetValues(thread_list_w,
-                      XmNselectedItemCount, &selected_items_count,
-                      XmNselectedItems, &selected_items,
-                      XtPointer(0));
-
-        if (selected_items_count == 1)
-        {
-            String _item;
-            XmStringGetLtoR(selected_items[0], LIST_CHARSET, &_item);
-            string item(_item);
-            XtFree(_item);
-
-            // Output has the form `Group jtest.main:'
-            if (gdb->type() == JDB)
-            {
-                if (item.contains("Group ", 0))
-                {
-                  string threadgroup = item.after(" ");
-                  strip_leading_space(threadgroup);
-                  threadgroup = threadgroup.before(":");
-
-                  if (threadgroup == current_threadgroup)
-                    threadgroup = "system"; // show all threadgroups
-
-                  gdb_command("threadgroup " + threadgroup);
-                }
-            } 
-            else
-            {
-                string thread = item.after("t@");
-                thread = thread.before(" ");
-                gdb_command("thread t@" + thread);
-            }
-        }
     }
 }
 
@@ -7929,7 +7625,6 @@ bool SourceView::get_state(std::ostream& os)
         break;
 
     case MAKE:
-    case JDB:
     case PERL:
         break;                        // FIXME
 

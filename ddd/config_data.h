@@ -28,8 +28,6 @@ extern char *GDBAgent_BASH_init_commands;
 extern char *GDBAgent_BASH_settings;
 extern char *GDBAgent_GDB_init_commands;
 extern char *GDBAgent_GDB_settings;
-extern char *GDBAgent_JDB_init_commands;
-extern char *GDBAgent_JDB_settings;
 extern char *GDBAgent_MAKE_init_commands;
 extern char *GDBAgent_MAKE_settings;
 extern char *GDBAgent_PERL_init_commands;

@@ -1114,56 +1114,6 @@ void gdb_eofHP(Agent *agent, void *, void *)
 }
 
 
-static XtIntervalId post_exception_timer = 0;
-static void PostExceptionCB(XtPointer, XtIntervalId *id)
-{
-    assert (*id == post_exception_timer);
-    (void) id;			// Use it
-    post_exception_timer = 0;
-
-    post_gdb_died(gdb->title() + ": internal exception", -1);
-}
-
-// Internal exception (JDB)
-void gdb_exceptionHP(Agent *agent, void *, void *call_data)
-{
-    GDBAgent *gdb = ptr_cast(GDBAgent, agent);
-    if (gdb == 0)
-	return;
-
-    bool exception_state = (int)(long)call_data;
-    
-    if (exception_state)
-    {
-	// Entered exception state
-	assert (post_exception_timer == 0);
-
-	// Try sending a simple nop command
-#if 1
-	gdb->send_user_ctrl_cmd(gdb->nop_command() + "\n");
-#else
-	Command c(gdb->nop_command());
-	c.echo     = false;
-	c.verbose  = false;
-	c.priority = COMMAND_PRIORITY_AGAIN;
-	gdb_command(c);
-#endif
-
-	// Wait 5 seconds before offering a restart
-	post_exception_timer = 
-	    XtAppAddTimeOut(XtWidgetToApplicationContext(gdb_w), 5000,
-			    PostExceptionCB, 0);
-    }
-    else
-    {
-	// Left exception state (i.e. prompt appeared)
-
-	if (post_exception_timer)
-	    XtRemoveTimeOut(post_exception_timer);
-	post_exception_timer = 0;
-    }
-}
-
 
 // GDB died
 void gdb_diedHP(Agent *gdb, void *, void *call_data)
@@ -1197,11 +1147,6 @@ void gdb_diedHP(Agent *gdb, void *, void *call_data)
 
 	_DDDExitCB(gdb_w, XtPointer(EXIT_FAILURE), XtPointer(0));
     }
-
-    // Don't care about any exceptions seen before the exit
-    if (post_exception_timer)
-	XtRemoveTimeOut(post_exception_timer);
-    post_exception_timer = 0;
 }
 
 

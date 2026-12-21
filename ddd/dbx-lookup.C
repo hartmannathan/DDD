@@ -67,7 +67,6 @@ string dbx_lookup(const string& func_name, bool silent)
     switch (gdb->type())
     {
     case GDB:
-    case JDB:
 	reply = gdb_question("list " + func_name, 0);
 	break;
 
@@ -106,7 +105,6 @@ string dbx_lookup(const string& func_name, bool silent)
     }
 
     case BASH:
-    case JDB:
     case MAKE:
     case PERL:
 	line = line_of_listing(reply, silent);
@@ -147,18 +145,8 @@ int line_of_listing(string& listing, bool silent)
     if (!silent)
 	post_gdb_message(message);
 
-    int idx = -1;
-
-    if (idx < 0 && gdb->type() == JDB)
-    {
-	// JDB issues `=>' in the listed line
-	int idx = listing.index("\t=> \t");
-	while (idx > 0 && listing[idx - 1] != '\n')
-	    idx--;
-    }
-
     // Use the first number found.
-    int num_idx = listing.index(rxint, max(idx, 0));
+    int num_idx = listing.index(rxint, 0);
     int line = 0;
     if (num_idx >= 0)
 	line = atoi(listing.chars() + num_idx);
@@ -167,9 +155,8 @@ int line_of_listing(string& listing, bool silent)
     {
 	// Weird.  No source?
     }
-    else if (idx < 0)
+    else
     {
-	// No indicator found - 
 	// the position we are looking for is in the middle
 	line += (listing.freq('\n') + 1) / 2 - 1;
     }

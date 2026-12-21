@@ -37,7 +37,6 @@ char args_rcsid[] =
 #include "SourceView.h"
 #include "ddd.h"
 #include "disp-read.h"
-#include "file.h"
 #include "mydialogs.h"
 #include "options.h"
 #include "base/cook.h"
@@ -50,7 +49,6 @@ char args_rcsid[] =
 
 #include <Xm/Xm.h>
 #include <Xm/List.h>
-#include <Xm/MessageB.h>
 #include <Xm/SelectioB.h>
 #include <Xm/Text.h>
 
@@ -135,13 +133,7 @@ void add_to_arguments(const string& line)
     else if (is_run_cmd(line))
     {
 	string args;
-	if (gdb->type() == JDB)
-	{
-	    // `run CLASS ARGS...'
-	    args = line.after(rxwhite);
-	    args = args.after(rxwhite);
-	}
-	else if (gdb->type() == PERL && line.contains("exec ", 0))
+        if (gdb->type() == PERL && line.contains("exec ", 0))
 	{
 	    // `exec "perl -d PROGRAM ARGS..."'
 	    args = line.after("exec ");
@@ -485,62 +477,8 @@ void gdbChangeDirectoryCB(Widget w, XtPointer, XtPointer)
 // `run' arguments
 //-----------------------------------------------------------------------------
 
-static void RestartAndRunCB(Widget w, 
-			    XtPointer client_data, XtPointer call_data)
-{
-    RestartDebuggerCB(w, client_data, call_data);
-
-    const string& cmd = *((const string *)client_data);
-    gdb_command(cmd);
-}
-
-bool add_running_arguments(string& cmd, Widget origin)
+void add_running_arguments(string& cmd)
 {
     if (cmd == "run")
 	cmd = gdb->rerun_command();
-
-    if (gdb->type() != JDB)
-	return true;		// Ok, perform the command
-
-    if (!is_run_cmd(cmd))
-	return true;		// Ok, perform the command
-
-    strip_leading_space(cmd);
-    string args = cmd.after(rxwhite);
-
-    ProgramInfo info;
-
-    if (args.empty() && gdb->has_debug_command())
-    {
-	// JDB 1.1 requires at least a class name after the `run' command.
-	cmd += " " + info.file;
-    }
-
-    if (info.running && !gdb->has_debug_command())
-    {
-	// JDB 1.2 cannot rerun a program after it has been started.
-	// Offer to restart JDB instead.
-	static Widget restart_jdb = 0;
-	static string saved_run_command;
-
-	if (restart_jdb == 0)
-	{
-	    restart_jdb = 
-		verify(XmCreateQuestionDialog(find_shell(origin),
-				 XMST("confirm_restart_gdb_dialog"), 
-				 ArgList(0), 0));
-	    Delay::register_shell(restart_jdb);
-	    XtAddCallback(restart_jdb, XmNhelpCallback,   
-			  ImmediateHelpCB, XtPointer(0));
-	    XtAddCallback(restart_jdb, XmNokCallback,     
-			  RestartAndRunCB, (XtPointer)&saved_run_command);
-	}
-
-	saved_run_command = cmd;
-	XtManageChild(restart_jdb);
-
-	return false;		// Don't perform the command yet
-    }
-
-    return true;
 }

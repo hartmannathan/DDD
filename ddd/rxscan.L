@@ -224,9 +224,6 @@ V	v(irtual{W})?t(a)?bl(e)?
 /* A `standard' identifier.  Also includes Perl identifiers. */
 I	([A-Za-z_$@%][A-Za-z0-9_$]*|[$]([^ \n\t\f]|[0-9]+))
 
-/* A Java class identifier */
-J	[A-Za-z_$][A-Za-z0-9_$.]*
-
 /* A non-identifier */
 z       [^a-zA-Z0-9_$]
 
@@ -273,7 +270,6 @@ z       [^a-zA-Z0-9_$]
 46{P}:{W}[^ ]				RETURN(&rxgdb_begin_of_display);
 47{P}:{w}{w}{w}				RETURN(&rxgdb_begin_of_display_info);
 48{P}		 			RETURN(&rxgdb_disp_nr);
-49{C}((class|interface)[(]{J}[)]|[(]{J}:{P}[)]) RETURN(&rxjdbpos);
 50{_}graph{W}{C}			RETURN(&rxgraph_cmd);
 51{I}					RETURN(&rxidentifier);
 52[[]-?{D}]{C}				RETURN(&rxindex);
@@ -297,8 +293,6 @@ z       [^a-zA-Z0-9_$]
 73Line{W}number{W}{D}{W}is{W}out{W}of{W}range{W}for{W} RETURN(&rxout_of_range);
 74{_}(dir|directory|path)({W}{C})?	RETURN(&rxpath_cmd);
 75\$pc{_}={_}{A}			RETURN(&rxpc);
-76(>|[a-zA-Z][-a-zA-Z0-9 ]*[-a-zA-Z0-9][[][1-9][0-9]*[]])[ ] RETURN(&rxjdbprompt);
-77[ ](>|[]][0-9]*[1-9][[][-a-zA-Z0-9][-a-zA-Z0-9 ]*[a-zA-Z]) RETURN(&rxjdbprompt_reverse);
 78Process{W}{D}:{_}			RETURN(&rxprocess1);
 80[(][^ )]*de?b[^)]*[)]{w}		RETURN(&rxprompt);
 81{C}[(]END[)].*			RETURN(&rxq);
@@ -317,11 +311,10 @@ z       [^a-zA-Z0-9_$]
 96{C}(--More--|line{w}{d}).* 		RETURN(&rxspace);
 97Breakpoint{W}{P}\,{W}{A}		RETURN(&rxstopped_addr);
 98{x}?{_}([(]|[{]|record\n|RECORD\n|RECORD{w}|OBJECT{w}|struct{z}|class{z}|interface{z}|union{z}){C}	RETURN(&rxstruct_begin);
-99(>|[[][1-9][0-9]*[]])[ ]          	RETURN(&rxjdbprompt_nothread);
 A0([)]|[}]|end\n|END\n|end;|END;)	RETURN(&rxstruct_end);
 A1{x}?{_}(record\n|RECORD\n|RECORD{w}|OBJECT{w}){C} RETURN(&rxstruct_keyword_begin);
 A2([Tt]he{W})?[Pp]rogram{W}(exited|terminated|is{W}not{W}being{W}run|no{W}longer{W}exists){C} RETURN(&rxterminated);
-A3{_}(thread|threadgroup|suspend|resume)({W}{C})? RETURN(&rxthread_cmd);
+A3{_}thread({W}{C})?			RETURN(&rxthread_cmd);
 A4{_}(delete{W}|un)display({W}{C})?	RETURN(&rxundisplay);
 A5{_}up({W}{C})?			RETURN(&rxup_cmd);
 A6[A-Z]+				RETURN(&rxuppercase);

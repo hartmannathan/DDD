@@ -544,14 +544,9 @@ static XrmOptionDescRec options[] = {
 
 { XRMOPTSTR("--attach"),               XRMOPTSTR(XtCSeparate),             
                                         XrmoptionNoArg, XPointer(OFF) },
-/* -attach is used by jdb to attach to another another running JVM.
-It is even described as a useful option to use in the ddd reference.
-If we add this as an option as yet a 4th way to specify --attach-windows,
-we prevent its use in jdb. 
-
 { XRMOPTSTR("-attach"),                XRMOPTSTR(XtCSeparate),             
                                         XrmoptionNoArg, XPointer(OFF) },
-*/
+
 { XRMOPTSTR("--attach-windows"),       XRMOPTSTR(XtCSeparate),             
                                         XrmoptionNoArg, XPointer(OFF) },
 { XRMOPTSTR("-attach-windows"),        XRMOPTSTR(XtCSeparate),             
@@ -808,7 +803,7 @@ static MMDesc source_recent_menu[]  = RECENT_MENU;
 static MMDesc data_recent_menu[]    = RECENT_MENU;
 
 struct FileItems {
-    enum FileItem { OpenClass, OpenFile, Recent, ReloadExec, OpenCore, OpenSource, Sep1,
+    enum FileItem { OpenFile, Recent, ReloadExec, OpenCore, OpenSource, Sep1,
                     OpenSession, SaveSession, Sep2,
                     Attach, Detach, Sep3,
                     Print, PrintAgain, Sep4,
@@ -825,7 +820,6 @@ struct WhenReadyProc_t {
 };
 #define DECL_WR(PROC) \
  static WhenReadyProc_t WR_##PROC = { PROC }
-DECL_WR(gdbOpenClassCB);
 DECL_WR(gdbOpenFileCB);
 DECL_WR(gdbReloadExecCB);
 DECL_WR(gdbOpenCoreCB);
@@ -838,8 +832,6 @@ DECL_WR(gdbMakeAgainCB);
 
 #define FILE_MENU(recent_menu) \
 { \
-    { "open_class",    MMPush | MMUnmanaged, \
-        { WhenReady, XtPointer(&WR_gdbOpenClassCB) }, 0, 0, 0, 0 }, \
     { "open_file",     MMPush, \
         { WhenReady, XtPointer(&WR_gdbOpenFileCB) }, 0, 0, 0, 0 }, \
     { "recent",        MMMenu, MMNoCB, recent_menu, 0, 0, 0 }, \
@@ -1398,7 +1390,6 @@ static Widget set_debugger_gdb_w;
 static Widget set_debugger_gdb_multiarch_w;
 static Widget set_debugger_cuda_gdb_w;
 static Widget set_debugger_rocgdb_w;
-static Widget set_debugger_jdb_w;
 static Widget set_debugger_make_w;
 static Widget set_debugger_perl_w;
 static MMDesc debugger_menu [] = 
@@ -1416,8 +1407,6 @@ static MMDesc debugger_menu [] =
     { "rocgdb", MMToggle,
       { dddSetGDBVariantCB, XtPointer((void *)"rocgdb") },
       0, &set_debugger_rocgdb_w, 0, 0 },
-    { "jdb", MMToggle, { dddSetDebuggerCB, XtPointer(JDB) },
-      0, &set_debugger_jdb_w, 0, 0 },
     { "make", MMToggle, { dddSetDebuggerCB, XtPointer(MAKE) },
       0, &set_debugger_make_w, 0, 0 },
     { "perl", MMToggle, { dddSetDebuggerCB, XtPointer(PERL) },
@@ -1724,11 +1713,10 @@ static MMDesc common_menubar[] =
 };
 
 struct PrintItems {
-    enum ArgCmd { PrintRef, Dump, Whatis, Examine };
+    enum ArgCmd { PrintRef, Whatis, Examine };
 };
 
 static Widget print_ref_w     = 0;
-static Widget print_dump_w    = 0;
 static Widget print_whatis_w  = 0;
 static Widget print_examine_w = 0;
 
@@ -1736,8 +1724,6 @@ static MMDesc print_menu[] =
 {
     { "printRef",        MMPush,
         { gdbPrintRefCB, XtPointer(False) }, 0, &print_ref_w, 0, 0 },
-    { "dump",            MMPush, 
-        { gdbPrintCB, XtPointer(True) }, 0, &print_dump_w, 0, 0 },
     { "whatis",          MMPush, 
         { gdbWhatisCB, 0 }, 0, &print_whatis_w, 0, 0 },
     { "examine",         MMPush, 
@@ -2465,7 +2451,6 @@ ddd_exit_t pre_main_loop(int argc, char *argv[])
     gdb->addHandler(Died,             gdb_diedHP);
     gdb->addHandler(Died,             DisableBlinkHP);
     gdb->addHandler(Died,             ReportDeathHP);
-    gdb->addHandler(ExceptionState,   gdb_exceptionHP);
     gdb->addHandler(LanguageChanged,  DataDisp::language_changedHP);
     gdb->addHandler(LanguageChanged,  language_changedHP);
     gdb->addHandler(LanguageChanged,  report_languageHP);
@@ -3405,7 +3390,6 @@ static void set_shortcut_menu(DataDisp *data_disp)
         case DEBUGGER_INVALID: display_shortcuts = ""; break;
         case BASH: display_shortcuts = app_data.bash_display_shortcuts; break;
         case GDB:  display_shortcuts = app_data.gdb_display_shortcuts;  break;
-        case JDB:  display_shortcuts = app_data.jdb_display_shortcuts;  break;
         case MAKE: display_shortcuts = app_data.bash_display_shortcuts; break;
         //    case MAKE: display_shortcuts = app_data.make_display_shortcuts; break;
         case PERL: display_shortcuts = app_data.perl_display_shortcuts; break;
@@ -3906,7 +3890,6 @@ void update_options()
     set_toggle(set_debugger_gdb_multiarch_w, gdb_variant == "gdb-multiarch");
     set_toggle(set_debugger_cuda_gdb_w,      gdb_variant == "cuda-gdb");
     set_toggle(set_debugger_rocgdb_w,        gdb_variant == "rocgdb");
-    set_toggle(set_debugger_jdb_w,  debugger_type == JDB);
     set_toggle(set_debugger_make_w, debugger_type == MAKE);
     set_toggle(set_debugger_perl_w, debugger_type == PERL);
     set_toggle(auto_debugger_w, app_data.auto_debugger);
@@ -4434,7 +4417,6 @@ static void ResetStartupPreferencesCB(Widget, XtPointer, XtPointer)
     notify_set_toggle(set_debugger_gdb_multiarch_w, gdb_variant == "gdb-multiarch");
     notify_set_toggle(set_debugger_cuda_gdb_w, gdb_variant == "cuda-gdb");
     notify_set_toggle(set_debugger_rocgdb_w,   gdb_variant == "rocgdb");
-    notify_set_toggle(set_debugger_jdb_w,  type_ok && debugger_type == JDB);
     notify_set_toggle(set_debugger_make_w, type_ok && debugger_type == MAKE);
     notify_set_toggle(set_debugger_perl_w, type_ok && debugger_type == PERL);
     notify_set_toggle(auto_debugger_w,
@@ -5270,7 +5252,7 @@ void update_arg_buttons()
 
     set_sensitive(stack_w,     !undoing);
     set_sensitive(registers_w, gdb->has_regs_command() && !undoing);
-    set_sensitive(threads_w,   (gdb->type() == GDB || gdb->type() == JDB) && !undoing);
+    set_sensitive(threads_w,   (gdb->type() == GDB) && !undoing);
     set_sensitive(infos_w,     (gdb->type() == GDB) && !undoing);
 }
 
@@ -7027,11 +7009,6 @@ static void setup_environment()
             put_environment("TERM", "dumb");
             break;
 
-        case JDB:
-            // In these debuggers, we have no means to set the TTY type
-            // afterwards.  Set the execution TTY type right now.
-            put_environment("TERM", app_data.term_type);
-            break;
         case DEBUGGER_INVALID:
             break;
     }
@@ -7099,13 +7076,10 @@ static void setup_options(int& argc, const char *argv[],
           arg = "--make";
         else if ( arg == "-bashdb" || arg == "--bashdb" )
           arg = "--bash";
-        else if ( arg == "-java"|| arg == "--java" )
-          arg = "--jdb";
 #endif
 
         if ( arg == "--bash"    || arg == "-bash" 
              || arg == "--gdb"  || arg == "-gdb"
-             || arg == "--jdb"  || arg == "-jdb"
              || arg == "--make" || arg == "-make"
              || arg == "--perl" || arg == "-perl")
         {
@@ -7311,11 +7285,6 @@ static void setup_options()
     manage_child(source_file_menu[FileItems::ReloadExec].widget,  have_exec);
     manage_child(data_file_menu[FileItems::ReloadExec].widget,    have_exec);
 
-    bool have_classes = gdb->has_classes();
-    manage_child(command_file_menu[FileItems::OpenClass].widget, have_classes);
-    manage_child(source_file_menu[FileItems::OpenClass].widget,  have_classes);
-    manage_child(data_file_menu[FileItems::OpenClass].widget,    have_classes);
-
     bool have_attach = gdb->has_processes();
     set_sensitive(command_file_menu[FileItems::Attach].widget,    have_attach);
     set_sensitive(source_file_menu[FileItems::Attach].widget,     have_attach);
@@ -7353,13 +7322,8 @@ static void setup_options()
     set_sensitive(set_debugger_gdb_multiarch_w, have_cmd("gdb-multiarch"));
     set_sensitive(set_debugger_cuda_gdb_w,      have_cmd("cuda-gdb"));
     set_sensitive(set_debugger_rocgdb_w,        have_cmd("rocgdb"));
-    set_sensitive(set_debugger_jdb_w,  have_cmd("jdb"));
     set_sensitive(set_debugger_make_w, have_cmd("remake"));
     set_sensitive(set_debugger_perl_w, have_cmd("perl"));
-
-    bool can_dump = (gdb->type() == JDB);
-    // (gdb->print_command("", true) != gdb->print_command("", false));
-    manage_child(print_dump_w, can_dump);
 }
 
 static void setup_theme_manager()

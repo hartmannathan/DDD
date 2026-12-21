@@ -103,7 +103,6 @@
 #define XtCConsoleHasFocus       "ConsoleHasFocus"
 #define XtNbashDisplayShortcuts  "bashDisplayShortcuts"
 #define XtNgdbDisplayShortcuts   "gdbDisplayShortcuts"
-#define XtNjdbDisplayShortcuts   "jdbDisplayShortcuts"
 #define XtNmakeDisplayShortcuts  "makeDisplayShortcuts"
 #define XtNperlDisplayShortcuts  "perlDisplayShortcuts"
 #define XtCDisplayShortcuts      "DisplayShortcuts"
@@ -412,7 +411,6 @@ struct AppData {
     OnOff     console_has_focus;
     const _XtString    bash_display_shortcuts;
     const _XtString    gdb_display_shortcuts;
-    const _XtString    jdb_display_shortcuts;
     const _XtString    perl_display_shortcuts;
     const _XtString    make_display_shortcuts;
     const _XtString    console_buttons;

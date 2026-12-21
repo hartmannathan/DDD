@@ -48,7 +48,6 @@ char file_rcsid[] =
 #include "filetype.h"
 #include "base/glob.h"
 #include "history.h"
-#include "java.h"
 #include "mydialogs.h"
 #include "post.h"
 #include "question.h"
@@ -648,7 +647,6 @@ static void openCoreDone(Widget w, XtPointer client_data, XtPointer call_data)
 	    break;
 
 	case BASH:
-	case JDB:
 	case MAKE:
 	case PERL:
         case DEBUGGER_INVALID:
@@ -798,31 +796,6 @@ ProgramInfo::ProgramInfo()
 	    file = file.before(":");
 	}
 	core = "";
-	break;
-
-    case JDB:
-	// Just use the current class.
-	file = source_view->line_of_cursor();
-	file = file.before(":");
-	core = "";
-
-	// Save whether JDB's VM is running
-	static int last_jdb_pid = -1;
-	static bool jvm_running = false;
-
-	if (gdb->pid() != last_jdb_pid)
-	{
-	    // New JDB: reset info
-	    jvm_running = false;
-	    last_jdb_pid = gdb->pid();
-	}
-
-	// The VM is running iff the prompt contains a backtrace
-	// level ("[n]").
-	if (!jvm_running && gdb->prompt().contains("["))
-	    jvm_running = true;
-
-	running = jvm_running;
 	break;
 
     case DEBUGGER_INVALID:
@@ -1304,65 +1277,6 @@ static string get_item(Widget, XtPointer client_data, XtPointer)
 
 
 //-----------------------------------------------------------------------------
-// Classes (JDB only)
-//-----------------------------------------------------------------------------
-
-// Select a class
-static void SelectClassCB(Widget w, XtPointer client_data, 
-			  XtPointer call_data)
-{
-    XmListCallbackStruct *cbs = (XmListCallbackStruct *)call_data;
-    int pos = cbs->item_position;
-    ListSetAndSelectPos(w, pos);
-
-    string cls = get_item(w, client_data, call_data);
-    if (cls.empty())
-	set_status("");
-    else
-	set_status(source_view->full_path(java_class_file(cls)));
-}
-
-static void update_classes(Widget classes)
-{
-    StatusDelay delay("Getting list of classes");
-    std::vector<string> classes_list;
-    get_java_classes(classes_list);
-
-    // Now set the selection.
-    bool *selected = new bool[classes_list.size()];
-    for (int i = 0; i < int(classes_list.size()); i++)
-	selected[i] = false;
-
-    setLabelList(classes, classes_list.data(),
-		 selected, classes_list.size(), false, false);
-
-    delete[] selected;
-}
-
-static void gdbUpdateClassesCB(Widget, XtPointer client_data, XtPointer)
-{
-    Widget classes = Widget(client_data);
-    update_classes(classes);
-}
-
-// OK pressed in `Open Class'
-static void openClassDone(Widget w, XtPointer client_data, 
-			  XtPointer call_data)
-{
-    string cls = get_item(w, client_data, call_data);
-    if (cls.empty())
-    {
-	gdbUpdateClassesCB(w, client_data, call_data);	
-	return;
-    }
-
-    XtUnmanageChild(w);
-
-    gdb_command(gdb->debug_command(cls));
-}
-
-
-//-----------------------------------------------------------------------------
 // Lookup sources and functions (GDB only)
 //-----------------------------------------------------------------------------
 
@@ -1684,14 +1598,7 @@ void gdbOpenSourceCB(Widget w, XtPointer, XtPointer)
 
     open_source_msg();
 
-    if (gdb->type() != JDB)
-    {
-	warn_if_no_program(dialog);
-    }
-    else
-    {
-	// JDB works well without executable
-    }
+    warn_if_no_program(dialog);
 }
 
 void gdbOpenProcessCB(Widget w, XtPointer, XtPointer)
@@ -1743,51 +1650,6 @@ void gdbOpenProcessCB(Widget w, XtPointer, XtPointer)
     update_processes(processes, false);
     manage_and_raise(dialog);
     warn_if_no_program(dialog);
-}
-
-void gdbOpenClassCB(Widget w, XtPointer, XtPointer)
-{
-    static Widget dialog = 0;
-    static Widget classes = 0;
-
-    if (dialog == 0)
-    {
-	Arg args[10];
-	int arg = 0;
-    
-	XtSetArg(args[arg], XmNautoUnmanage, False); arg++;
-	dialog = verify(XmCreateSelectionDialog(find_shell(w), 
-						XMST("classes"), args, arg));
-
-	Delay::register_shell(dialog);
-
-	XtUnmanageChild(XmSelectionBoxGetChild(dialog, 
-					       XmDIALOG_SELECTION_LABEL));
-	XtUnmanageChild(XmSelectionBoxGetChild(dialog, 
-					       XmDIALOG_TEXT));
-
-	classes = XmSelectionBoxGetChild(dialog, XmDIALOG_LIST);
-
-	XtAddCallback(classes, XmNsingleSelectionCallback,
-		      SelectClassCB, XtPointer(classes));
-	XtAddCallback(classes, XmNmultipleSelectionCallback,
-		      SelectClassCB, XtPointer(classes));
-	XtAddCallback(classes, XmNextendedSelectionCallback,
-		      SelectClassCB, XtPointer(classes));
-	XtAddCallback(classes, XmNbrowseSelectionCallback,
-		      SelectClassCB, XtPointer(classes));
-
-	XtAddCallback(dialog, XmNokCallback, 
-		      openClassDone, XtPointer(classes));
-	XtAddCallback(dialog, XmNapplyCallback, 
-		      gdbUpdateClassesCB, XtPointer(classes));
-	XtAddCallback(dialog, XmNcancelCallback, 
-		      UnmanageThisCB, XtPointer(dialog));
-	XtAddCallback(dialog, XmNhelpCallback, ImmediateHelpCB, 0);
-    }
-
-    update_classes(classes);
-    manage_and_raise(dialog);
 }
 
 static Widget source_list   = 0;

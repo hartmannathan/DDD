@@ -56,7 +56,6 @@ class PosBuffer {
 protected:
     void filter_bash(string& answer);
     void filter_gdb(string& answer);
-    void filter_jdb(string& answer);
     void filter_perl(string& answer);
     void filter_make(string& answer);
 

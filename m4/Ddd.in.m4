@@ -80,7 +80,7 @@ Ddd*appDefaultsVersion: @VERSION@
 ! User-settable resources
 !-----------------------------------------------------------------------------
 
-! The inferior debugger type. One of: bash, gdb, jdb, remake, or perl.
+! The inferior debugger type. One of: bash, gdb, remake, or perl.
 Ddd*debugger: gdb
 
 ! If true, determine debugger automatically from args upon start-up.
@@ -454,8 +454,6 @@ Ddd*gdbDisplayShortcuts: \
 /x ()	// Convert to Hex\n\
 /o ()	// Convert to Oct
 
-Ddd*jdbDisplayShortcuts:
-
 Ddd*perlDisplayShortcuts:  \
 sprintf("%#x", ())	// Convert to Hex\n\
 sprintf("%#o", ())	// Convert to Oct
@@ -507,12 +505,6 @@ Ddd*bashInitCommands: \
 
 ! The Bash Debugger settings.  Usually overridden in `~/.ddd/init'.
 Ddd*bashSettings:
-
-! The JDB initialization commands.  Nothing special.
-Ddd*jdbInitCommands:
-
-! The JDB settings.  Usually overridden in `~/.ddd/init'.
-Ddd*jdbSettings:
 
 ! The Make Debuggger initialization commands.  Nothing special.
 Ddd*makeInitCommands:
@@ -1929,13 +1921,6 @@ Ddd*menubar*fileMenu.open_file.acceleratorText:  @accel Ctrl+O
 Ddd*menubar*fileMenu.open_file.documentationString:   \
 @rm Open a program to be debugged
 
-Ddd*menubar*fileMenu.open_class.labelString: Open Class...
-Ddd*menubar*fileMenu.open_class.mnemonic:    O
-Ddd*menubar*fileMenu.open_class.accelerator:      ~Shift Ctrl<Key>O
-Ddd*menubar*fileMenu.open_class.acceleratorText:  @accel Ctrl+O
-Ddd*menubar*fileMenu.open_class.documentationString:   \
-@rm Open a class to be debugged
-
 Ddd*menubar*fileMenu.recent.labelString: Open Recent
 Ddd*menubar*fileMenu.recent.mnemonic:    R
 Ddd*menubar*fileMenu.recent.documentationString:   \
@@ -2763,22 +2748,6 @@ Ddd*dataMenu.info args.acceleratorText: @accel Alt+U
 Ddd*dataMenu.info args.documentationString: \
 @rm Display the argument variables of the current stack frame
 
-! This item is visible in JDB only.
-Ddd*dataMenu.dump.labelString:		Display Local Variables
-Ddd*dataMenu.dump.mnemonic:		L
-Ddd*dataMenu.dump.accelerator:		Meta<Key>L
-Ddd*dataMenu.dump.acceleratorText:	@accel Alt+L
-Ddd*dataMenu.dump.documentationString: \
-@rm Display all local variables of the current stack frame
-
-! This item is visible in JDB only.
-Ddd*dataMenu.locals.labelString:	Display Local Variables
-Ddd*dataMenu.locals.mnemonic:		L
-Ddd*dataMenu.locals.accelerator:	Meta<Key>L
-Ddd*dataMenu.locals.acceleratorText:	@accel Alt+L
-Ddd*dataMenu.locals.documentationString: \
-@rm Display all local variables of the current stack frame
-
 Ddd*dataMenu.infos.labelString:		Status Displays...
 Ddd*dataMenu.infos.mnemonic:		S
 Ddd*dataMenu.infos.documentationString: \
@@ -3446,7 +3415,6 @@ Ddd*debuggerMenu*gdb.labelString:		GDB
 Ddd*debuggerMenu*gdb_multiarch.labelString:	gdb-multiarch
 Ddd*debuggerMenu*cuda_gdb.labelString:		cuda-gdb
 Ddd*debuggerMenu*rocgdb.labelString:		rocgdb
-Ddd*debuggerMenu*jdb.labelString:		JDB
 Ddd*debuggerMenu*make.labelString:		Make
 Ddd*debuggerMenu*perl.labelString:		Perl
 Ddd*debuggerMenu.numColumns:	      	        1
@@ -4169,7 +4137,6 @@ Ddd*toolbar*awatch.labelString:		Set Access Watchpoint on ()
 Ddd*toolbar*unwatch.labelString:	Delete Watchpoint on ()
 Ddd*toolbar*print.labelString:		Print ()
 Ddd*toolbar*printRef.labelString:	Print *()
-Ddd*toolbar*dump.labelString:	        Dump ()
 Ddd*toolbar*whatis.labelString:		Whatis ()
 Ddd*toolbar*examine.labelString:	Examine ()...
 Ddd*toolbar*display.labelString:	Display ()
@@ -4300,8 +4267,6 @@ Ddd*toolbar*print.documentationString:	\
 @rm Print the argument LBL(()) in the @GDB@ console MORE_PULLDOWN()
 Ddd*toolbar*printRef.documentationString:	\
 @rm Print the dereferenced argument LBL(()) in the @GDB@ console
-Ddd*toolbar*dump.documentationString:	\
-@rm Print the detailed argument LBL(()) in the @GDB@ console
 Ddd*toolbar*whatis.documentationString:	\
 @rm Print the type of the argument LBL(()) in the @GDB@ console
 Ddd*toolbar*examine.documentationString:	\
@@ -5429,26 +5394,6 @@ Click on LBL(Attach) to attach to the selected process.\n\
 Click on LBL(Update) to update the list of processes.
 
 
-Ddd*classes.dialogTitle: 		DDD: Open Class
-Ddd*classes.listLabelString:		Classes
-Ddd*classes.selectionLabelString: 	Open Class
-Ddd*classes*selectionPolicy:		XmSINGLE_SELECT
-Ddd*classes*okLabelString:	 	Open
-Ddd*classes*applyLabelString:	 	Update
-Ddd*classes*helpString:	\
-WIDGET(Open Class)\n\
-\n\
-The dialog shows the currently accessible Java classes.\n\
-Please select a class to be debugged.\n\
-\n\
-These classes all have corresponding CODE(.java) sources in the class path.\n\
-To search for other classes, select LBL(Edit, JDB Settings)\n\
-and add their directories to the class path.\n\
-\n\
-Click on LBL(Open) to open the selected class.\n\
-Click on LBL(Update) to scan the class path once more.
-
-
 Ddd*sources.dialogTitle: 		DDD: Open Source
 Ddd*sources.listLabelString:		Sources
 Ddd*sources.selectionLabelString: 	Open Source
@@ -5969,8 +5914,6 @@ If LBL(All registers) is set, all registers are shown.
 Ddd*thread_dialog.dialogTitle:	     	     DDD: Threads
 Ddd*thread_dialog.listLabelString:	     Threads
 Ddd*thread_dialog.cancelLabelString:	     Close
-Ddd*thread_dialog.okLabelString:	     Suspend
-Ddd*thread_dialog.applyLabelString:	     Resume
 Ddd*thread_dialog.listVisibleItemCount:      10
 
 Ddd*thread_dialog*box.orientation:  XmHORIZONTAL
@@ -5984,13 +5927,7 @@ The current thread is highlighted.\n\
 All debugging commands show information from the perspective\n\
 of the current thread.\n\
 \n\
-Select any thread to make it the current thread.\n\
-\n\
-In JDB, you can also\n\
-ITEM select a threadgroup to switch between viewing all threads\n\
-    and the threads of the selected threadgroup.\n\
-ITEM click on LBL(Suspend) to suspend execution of the selected threads.\n\
-ITEM click on LBL(Resume) to resume execution of the selected threads.
+Select any thread to make it the current thread.
 
 
 !-----------------------------------------------------------------------------

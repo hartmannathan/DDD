@@ -2183,7 +2183,6 @@ bool get_restart_commands(string& restart, unsigned long flags)
         case PERL:
         case BASH:
         case MAKE:
-        case JDB:
             if (!info.file.empty() && info.file != NO_GDB_ANSWER)
             {
                 string cmd = gdb->debug_command(info.file);
@@ -2303,7 +2302,6 @@ static bool save_options_init(unsigned long flags)
 
     string bash_settings = GDBAgent_BASH_settings;
     string gdb_settings  = GDBAgent_GDB_settings;
-    string jdb_settings  = GDBAgent_JDB_settings;
     string make_settings = GDBAgent_MAKE_settings;
     string perl_settings = GDBAgent_PERL_settings;
 
@@ -2328,10 +2326,6 @@ static bool save_options_init(unsigned long flags)
 
         case MAKE:
             make_settings = settings;
-            break;
-
-        case JDB:
-            jdb_settings = settings;
             break;
 
         case PERL:
@@ -2548,7 +2542,6 @@ static bool save_options_init(unsigned long flags)
 
         string bash_display_shortcuts = app_data.bash_display_shortcuts;
         string gdb_display_shortcuts  = app_data.gdb_display_shortcuts;
-        string jdb_display_shortcuts  = app_data.jdb_display_shortcuts;
         string make_display_shortcuts = app_data.make_display_shortcuts;
         string perl_display_shortcuts = app_data.perl_display_shortcuts;
 
@@ -2556,7 +2549,6 @@ static bool save_options_init(unsigned long flags)
         {
         case BASH: bash_display_shortcuts = expr; break;
         case GDB:  gdb_display_shortcuts  = expr; break;
-        case JDB:  jdb_display_shortcuts  = expr; break;
         case MAKE: make_display_shortcuts = expr; break;
         case PERL: perl_display_shortcuts = expr; break;
         case DEBUGGER_INVALID: break;
@@ -2571,9 +2563,6 @@ static bool save_options_init(unsigned long flags)
         if (!make_display_shortcuts.empty())
             os << string_app_value(XtNmakeDisplayShortcuts,
                                    make_display_shortcuts.chars(), True) << '\n';
-        if (!jdb_display_shortcuts.empty())
-            os << string_app_value(XtNjdbDisplayShortcuts,
-                                   jdb_display_shortcuts.chars(), True) << '\n';
         if (!perl_display_shortcuts.empty())
             os << string_app_value(XtNperlDisplayShortcuts,
                                    perl_display_shortcuts.chars(), True) << '\n';

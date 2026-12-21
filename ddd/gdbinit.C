@@ -81,10 +81,6 @@ GDBAgent *new_gdb(DebuggerType type,
 	    gdb_call += " -q -fullname";
 	    break;
 
-	case JDB:
-	    // Nothing special.
-	    break;
-
 	case MAKE:
 	    // Be sure to invoke the debugger.
 	    // gdb_call += " --debugger";
@@ -323,38 +319,6 @@ DebuggerInfo::DebuggerInfo(int argc, const char * const argv[])
     }
 
 
-    // 4. Check for Java class in current directory.
-
-    static bool have_jdb = (fallback == JDB || have_cmd("jdb"));
-
-    if (have_jdb)
-    {
-	for (i = 1; i < argc; i++)
-	{
-	    arg = argv[i];
-
-	    if (arg.contains('-', 0))
-		continue;		// Option
-	    if (arg.contains('/', 0))
-		continue;		// File
-
-	    arg.gsub('.', '/');
-
-	    if (is_regular_file(arg + ".java"))
-	    {
-		type = JDB;
-		return;
-	    }
-
-	    if (is_regular_file(arg + ".class"))
-	    {
-		type = JDB;
-		return;
-	    }
-	}
-    }
-
-
     // 5. Check for executable binary in PATH.
 
     for (i = 1; i < argc; i++)
@@ -401,57 +365,6 @@ DebuggerInfo::DebuggerInfo(int argc, const char * const argv[])
     }
 
 
-    // 6. Check for Java class in CLASSPATH.
-
-    if (have_jdb)
-    {
-	for (i = 1; i < argc; i++)
-	{
-	    arg = argv[i];
-
-	    if (arg.contains('-', 0))
-		continue;		// Option
-	    if (arg.contains('/', 0))
-		continue;		// File
-
-	    const char *classpath_s = getenv("CLASSPATH");
-	    if (classpath_s == 0)
-		classpath_s = ".";
-
-	    string classpath = classpath_s;
-	    while (!classpath.empty())
-	    {
-		string dir;
-		if (classpath.contains(':'))
-		    dir = classpath.before(':');
-		else
-		    dir = classpath;
-		classpath = classpath.after(':');
-
-		if (dir.empty())
-		    dir = ".";
-		if (!dir.contains('/', -1))
-		    dir += '/';
-
-		string path = arg;
-		path.gsub('.', '/');
-
-		if (is_regular_file(dir + path + ".java"))
-		{
-		    type = JDB;
-		    return;
-		}
-
-		if (is_regular_file(dir + path + ".class"))
-		{
-		    type = JDB;
-		    return;
-		}
-	    }
-	}
-    }
-
-
     // 7. Use fallback.
 
     arg = "";
@@ -475,7 +388,6 @@ static struct table {
     { BASH, "bash" },
     { GDB,  "gdb"  },
     { GDB,  "gdb-multiarch" }, // if plain gdb is not installed
-    { JDB,  "jdb"  },
     { MAKE, "make" },
     { PERL, "perl" },
 };

@@ -173,13 +173,6 @@ static string gdbHelpName(Widget widget)
     return name;
 }
 
-// Having retrieved the global help text, we can configure JDB
-static void ConfigureJDBCB(XtPointer, XtIntervalId *)
-{
-    const string& all_help = help_cache["<ALL>"];
-    configure_jdb(all_help);
-}
-
 static string gdbHelp(string original_command)
 {
     string help = NO_GDB_ANSWER;
@@ -187,13 +180,6 @@ static string gdbHelp(string original_command)
     translate_command(original_command);
 
     string command = original_command;
-    if (gdb->type() == JDB && gdb->has_debug_command() &&
-	original_command == "next")
-    {
-	// JDB 1.1 has an undocumented `next' command.  Treat it like `step'.
-	command = "step";
-    }
-
     if (gdb->type() == PERL)
     {
 	// Perl help has only one argument
@@ -226,38 +212,7 @@ static string gdbHelp(string original_command)
 	    help = help_cache[command];
     }
 
-    if (help == NO_GDB_ANSWER && gdb->type() == JDB)
-    {
-	// JDB has a single static `help' command.
-	string& all_help = help_cache["<ALL>"];
-	if (all_help == NO_GDB_ANSWER || all_help.empty())
-	{
-	    all_help = gdb_question("help", -1);
-	    if (all_help == NO_GDB_ANSWER)
-		return NO_GDB_ANSWER; // try again later
-
-	    // We have the help text - configure JDB
-	    XtAppAddTimeOut(XtWidgetToApplicationContext(gdb_w),
-			    0, ConfigureJDBCB, 0);
-
-	    update_arg_buttons();
-	}
-
-	int index = all_help.index("\n" + command) + 1;
-	if (all_help.contains(command, index))
-	{
-	    help = all_help.from(index);
-	    help = help.after("--");
-	    help = help.before('\n');
-	}
-	else
-	{
-	    help = "Undefined command: " + quote(command) 
-		+ ".  Try \"help\"\n";
-	}
-    }
-
-    if (help == NO_GDB_ANSWER && gdb->type() != JDB)
+    if (help == NO_GDB_ANSWER)
     {
 	// Ask debugger for help
 	string help_command;
@@ -300,7 +255,6 @@ static string gdbSettingsValue(const string& command)
 	}
 	break;
 
-    case JDB:
     case PERL:
     case DEBUGGER_INVALID:
 	return NO_GDB_ANSWER;		// FIXME
@@ -1344,7 +1298,6 @@ static void create_buttons_dialog(Widget parent)
     {
     case BASH: str = &app_data.bash_display_shortcuts; break;
     case GDB:  str = &app_data.gdb_display_shortcuts;  break;
-    case JDB:  str = &app_data.jdb_display_shortcuts;  break;
     case MAKE: str = &app_data.make_display_shortcuts; break;
     case PERL: str = &app_data.perl_display_shortcuts; break;
     case DEBUGGER_INVALID: break;
@@ -1421,7 +1374,6 @@ void refresh_button_editor()
     {
     case BASH: str = &app_data.bash_display_shortcuts; break;
     case GDB:  str = &app_data.gdb_display_shortcuts;  break;
-    case JDB:  str = &app_data.jdb_display_shortcuts;  break;
     case MAKE: str = &app_data.make_display_shortcuts; break;
     case PERL: str = &app_data.perl_display_shortcuts; break;
     case DEBUGGER_INVALID: break;

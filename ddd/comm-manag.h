@@ -79,8 +79,5 @@ extern bool debuggee_running;
 // True if GDB prompts with `(y or n) '
 bool gdb_prompts_y_or_n();
 
-// Configure JDB
-extern void configure_jdb(const string& all_help);
-
 #endif // _DDD_comm_manag_h
 // DON'T ADD ANYTHING BEHIND THIS #endif

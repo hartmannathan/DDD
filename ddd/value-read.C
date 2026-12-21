@@ -629,15 +629,6 @@ bool read_array_begin(string& value, string& addr)
 	value = value.from("{");
 
     int pointer_index = 0;
-    if (gdb->has_typed_structs() && value.contains('(', 0))
-    {
-	// JDB prepends the array type and address, as in 
-	// `list = (List)0x4070ee90 { ... }'.  Skip the type.
-	read_token(value.chars(), pointer_index);
-	while (pointer_index < int(value.length()) && 
-	       isspace(value[pointer_index]))
-	    pointer_index++;
-    }
 
     // XDB and JDB prepend the address before each struct.  Save it.
     int addr_len = rxaddress.match(value.chars(), value.length(), pointer_index);

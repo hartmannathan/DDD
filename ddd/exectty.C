@@ -423,7 +423,6 @@ static int gdb_set_tty(string tty_name = "",
 
         case BASH:
         case MAKE:
-        case JDB:
         case DEBUGGER_INVALID:
             // No way to set environment variables
             break;
@@ -564,9 +563,6 @@ static void redirect_process(string& command,
             add_sh_redirection(gdb_redirection, tty_name, args);
             break;
         }
-
-        case JDB:
-            break;                        // No redirection in JDB
 
         case BASH:
             break;                        // No redirection in BASH (for now)

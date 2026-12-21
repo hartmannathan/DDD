@@ -203,7 +203,6 @@ void PosBuffer::filter (string& answer)
     }
     break;
 
-    case JDB:
     case DEBUGGER_INVALID:
 	break;			// Nothing special
     }
@@ -299,10 +298,6 @@ void PosBuffer::filter (string& answer)
 	
 	case GDB:
 	    filter_gdb(answer);
-	    break;
-
-	case JDB:
-	    filter_jdb(answer);
 	    break;
 
 	case MAKE:
@@ -689,125 +684,6 @@ void PosBuffer::filter_gdb(string& answer)
     answer.at(index1, index2 - index1 + 1) = "";
     if (!pos_buffer.empty())
 	already_read = PosComplete;
-}
-
-void PosBuffer::filter_jdb(string& answer)
-{
-    if (already_read != PosComplete && !answer.contains('\n'))
-    {
-	// Position info is incomplete
-	answer_buffer = answer;
-	answer = "";
-	already_read = PosPart;
-	return;
-    }
-
-    int index = 0;
-    while (index >= 0 && !answer.empty())
-    {
-	string line = answer.from(index);
-	if (line.contains('\n'))
-	    line = line.before('\n');
-	strip_trailing_space(line);
-
-	// Having reached a breakpoint, JDB 1.1 uses a format like
-	// `(HelloWorld:3)'.
-	// Having loaded a class, JDB uses `class(foo.bar.HelloWorld)'.
-
-	// This may be prefixed by the fully qualified class
-	// name (`path'), as in
-	// `GlobalView.Map.MapController.createMap (MapController:53)'.
-	// In such a case, prefer the fully qualified name.
-#if RUNTIME_REGEX
-	static regex 
-	    rxjdbpos("((class|interface)[(][A-Za-z][A-Za-z0-9.]*[)]|"
-		     "[(][A-Za-z][A-Za-z0-9.]*:[1-9][0-9]*[)])");
-#endif
-	if (gdb->has_debug_command() && line.matches(rxjdbpos))
-	{
-	    string file = line.after('(');
-	    file = file.before(')');
-	    string line_no = "0";
-	    if (file.contains(':'))
-	    {
-		line_no = file.after(':');
-		file = file.before(':');
-	    }
- 
-	    // Check whether a fully qualified class name is prepended
-	    int class_index = line.index('(') - 1;
-	    while (class_index >= 0 && line[class_index] == ' ')
-		class_index--;
-	    while (class_index >= 1 && line[class_index - 1] != ' ')
-		class_index--;
-	    if (class_index >= 0)
-	    {
-		string class_name = line.from(class_index);
-		class_name = class_name.before('(');
-		strip_trailing_space(class_name);
-		if (class_name.contains('.') &&
-		    class_name.matches(rxchain))
-		{
-		    // Strip method
-		    class_name = class_name.before('.', -1);
-
-		    if (class_name.contains("." + file))
-		    {
-			// CLASS_NAME is more qualified - use it
-			file = class_name;
-		    }
-		}
-	    }
-
-	    pos_buffer	 = file + ":" + line_no;
-	    already_read = PosComplete;
-
-#if 0
-	    // Delete this line from output
-	    int next_index = answer.index('\n', index);
-	    if (next_index < 0)
-		next_index = answer.length();
-	    else
-		next_index++;
-	    answer.at(index, next_index - index) = "";
-#endif
-	    break;
-	}
-	else if (line.contains("line="))
-	{
-	    // JDB 1.2 output format:
-	    // `Step completed: thread="main", jtest.array_test(), 
-	    //  line=77, bci=206'
-
-	    string line_no = line.after("line=");
-	    line_no = line_no.before(", ");
-
-	    string class_name = line.after(", ");
-	    class_name = class_name.before(", ");
-	    if (class_name.contains("("))
-	    {
-		// Within a method
-		class_name = class_name.before('(');
-		if (class_name.contains("."))
-		    class_name = class_name.before('.', -1);
-	    }
-
-	    string file = class_name;
-	    strip_space(file);
-
-	    pos_buffer	 = file + ":" + line_no;
-	    already_read = PosComplete;
-
-	    break;
-	}
-	else
-	{
-	    // Look at next line
-	    index = answer.index('\n', index);
-	    if (index >= 0)
-		index++;
-	}
-    }
 }
 
 void PosBuffer::filter_make(string& answer)

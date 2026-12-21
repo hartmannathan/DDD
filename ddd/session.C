@@ -989,7 +989,6 @@ static void open_session(const string& session)
     {
     case BASH: shortcuts = XtNbashDisplayShortcuts; break;
     case GDB:  shortcuts = XtNgdbDisplayShortcuts;  break;
-    case JDB:  shortcuts = XtNjdbDisplayShortcuts;  break;
     case MAKE: shortcuts = XtNmakeDisplayShortcuts; break;
     case PERL: shortcuts = XtNperlDisplayShortcuts; break;
     case DEBUGGER_INVALID: break;
@@ -1004,9 +1003,6 @@ static void open_session(const string& session)
 	break;
     case GDB:
 	app_data.gdb_display_shortcuts  = display_shortcuts.chars();
-	break;
-    case JDB:
-	app_data.jdb_display_shortcuts  = display_shortcuts.chars();
 	break;
     case MAKE:
 	app_data.make_display_shortcuts = display_shortcuts.chars();
@@ -1037,10 +1033,6 @@ static void open_session(const string& session)
 
     case GDB:
     settings = string(config_get_string("gdb.settings"));
-	break;
-
-    case JDB:
-    settings = string(config_get_string("jdb.settings"));
 	break;
 
     case MAKE:
@@ -1088,10 +1080,6 @@ void RestartDebuggerCB(Widget, XtPointer, XtPointer)
 
     case GDB:
 	GDBAgent_GDB_settings = (char *) settings.chars();
-	break;
-
-    case JDB:
-	GDBAgent_JDB_settings = (char *) settings.chars();
 	break;
 
     case MAKE:

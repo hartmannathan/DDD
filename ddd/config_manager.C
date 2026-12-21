@@ -53,8 +53,6 @@ static AppDataFormat ADFormat[] = {
   APP_DATA("gdb.settings", GDBAgent_GDB_settings),
   APP_DATA("bash.init.commands", GDBAgent_BASH_init_commands),
   APP_DATA("bash.settings", GDBAgent_BASH_settings),
-  APP_DATA("jdb.init.commands", GDBAgent_JDB_init_commands),
-  APP_DATA("jdb.settings", GDBAgent_JDB_settings),
   APP_DATA("make.init.commands", GDBAgent_MAKE_init_commands),
   APP_DATA("make.settings", GDBAgent_MAKE_settings),
   APP_DATA("perl.init.commands", GDBAgent_PERL_init_commands),

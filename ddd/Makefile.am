@@ -406,8 +406,6 @@ DDD_SRC = \
 	hostname.h   \
 	index.C      \
 	index.h      \
-	java.C 	     \
-	java.h 	     \
 	logo.C       \
 	logo.h       \
 	logplayer.C  \
@@ -512,8 +510,6 @@ DDD_SRC = \
 	GDBAgent_BASH.h \
 	GDBAgent_GDB.C \
 	GDBAgent_GDB.h \
-	GDBAgent_JDB.C \
-	GDBAgent_JDB.h \
 	GDBAgent_MAKE.C \
 	GDBAgent_MAKE.h \
 	GDBAgent_PERL.C \

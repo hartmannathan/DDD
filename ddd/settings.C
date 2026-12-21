@@ -968,7 +968,6 @@ static EntryType entry_type(DebuggerType type,
 	break;
        }
 
-    case JDB:
     case PERL:
     case DEBUGGER_INVALID:
 	break;			// FIXME
@@ -1144,7 +1143,6 @@ string show_command(const string& cmd, DebuggerType type)
 	    show = cmd + "?";
 	break;
 
-    case JDB:
     case DEBUGGER_INVALID:
 	break;
     }
@@ -1338,17 +1336,6 @@ static void add_button(Widget form, int& row, Dimension& max_width,
 		strip_leading(doc, "the ");
 	    }
 	    munch_doc(doc);
-	    break;
-	}
-
-	case JDB:
-	{
-	    // All we have is the `use' command.
-	    e_type = TextFieldEntry;
-	    set_command  = "use";
-	    show_command = "use";
-	    doc          = "Class path";
-	    value = source_view->class_path();
 	    break;
 	}
 
@@ -1657,7 +1644,6 @@ static void add_button(Widget form, int& row, Dimension& max_width,
 	    break;
 
 	case BASH:
-	case JDB:
 	case MAKE:
 	case PERL:
         case DEBUGGER_INVALID:
@@ -1931,13 +1917,6 @@ static void add_settings(Widget form, int& row, Dimension& max_width,
 	else
 	    commands = cached_gdb_question("help " + gdb_class);
 	break;
-
-    case JDB:
-    {
-	// In JDB, all we have is the `use' command.
-	add_button(form, row, max_width, type, entry_filter, "use");
-	break;
-    }
 
     case PERL:
 	commands = cached_gdb_question("o");
@@ -2826,21 +2805,6 @@ static void get_setting(std::ostream& os, DebuggerType type,
 
 	break;
     }
-
-    case JDB:
-	if (base == "use")
-	{
-	    if (flags & SAVE_SESSION)
-	    {
-		// `use' values are only saved within a session.
-		os << base << ' ' << value << '\n';
-	    }
-	    break;
-	}
-
-	// Any other setting (which ones?)
-	os << base << ' ' << value << '\n';
-	break;
 
     case BASH:
     case MAKE:

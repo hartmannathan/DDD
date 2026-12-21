@@ -148,7 +148,6 @@ char GDBAgent_rcsid[] =
 #include "GDBAgent.h"
 #include "GDBAgent_BASH.h"
 #include "GDBAgent_GDB.h"
-#include "GDBAgent_JDB.h"
 #include "GDBAgent_MAKE.h"
 #include "GDBAgent_PERL.h"
 #include "base/cook.h"
@@ -222,7 +221,6 @@ GDBAgent::GDBAgent (XtAppContext app_context,
       last_written(""),
       _title("DEBUGGER"),
       echoed_characters(-1),
-      exception_state(false),
       questions_waiting(false),
       _qu_data(0),
       qu_index(0),
@@ -272,7 +270,6 @@ GDBAgent::GDBAgent(const GDBAgent& gdb)
       _has_err_redirection(gdb.has_err_redirection()),
       _has_examine_command(gdb.has_examine_command()),
       _has_attach_command(gdb.has_attach_command()),
-      _has_debug_command(gdb.has_debug_command()),
       _has_unwatch_command(gdb.has_unwatch_command()),
       _break_info_has_address(gdb.break_info_has_address()),
       _break_info_has_function(gdb.break_info_has_function()),
@@ -287,7 +284,6 @@ GDBAgent::GDBAgent(const GDBAgent& gdb)
       last_written(""),
       _title(""),
       echoed_characters(-1),
-      exception_state(false),
       questions_waiting(false),
       _qu_data(0),
       qu_index(0),
@@ -314,8 +310,6 @@ GDBAgent::Create (XtAppContext app_context,
 	    return (GDBAgent *) new GDBAgent_BASH (app_context, gdb_call); break;
 	case GDB:
 	    return (GDBAgent *) new GDBAgent_GDB (app_context, gdb_call); break;
-	case JDB:
-	    return (GDBAgent *) new GDBAgent_JDB (app_context, gdb_call); break;
 	case PERL:
 	    return (GDBAgent *) new GDBAgent_PERL (app_context, gdb_call); break;
 	case MAKE:
@@ -591,21 +585,6 @@ static bool ends_in(const string& answer, const char *prompt)
     return answer.contains(prompt, answer.length() - strlen(prompt));
 }
 
-void GDBAgent::set_exception_state(bool new_state)
-{
-    if (new_state != exception_state)
-    {
-	exception_state = new_state;
-	callHandlers(ExceptionState, (void *)exception_state);
-
-	if (exception_state && state != ReadyWithPrompt)
-	{
-	    // Report the exception message like an unexpected output
-	    callHandlers(AsyncAnswer, (void *)&complete_answer);
-	}
-    }
-}
-
 // Return true iff ANSWER ends with (yes or no)
 bool GDBAgent::ends_with_yn (const string& answer) const
 {
@@ -619,9 +598,6 @@ bool GDBAgent::ends_with_yn (const string& answer) const
 	return true;		// BASH
 
     if (ends_in(answer, "(yes or no) "))
-	return true;
-
-    if ((type() == JDB) && ends_in(answer, "? "))
 	return true;
 
     return false;
@@ -992,12 +968,6 @@ void GDBAgent::handle_input(string& answer)
     handle_more(answer);
     handle_reply(answer);
 
-    if (exception_state && state != ReadyWithPrompt)
-    {
-	// Be sure to report the exception like an unexpected output
-	callHandlers(AsyncAnswer, (void *)&answer);
-    }
-
     // Handle all other GDB output, depending on current state.
     switch (state)
     {
@@ -1011,20 +981,15 @@ void GDBAgent::handle_input(string& answer)
 	// Save answer in case of exceptions.
 	complete_answer += answer;
 	if (ends_with_prompt(complete_answer))
-	{
-	    set_exception_state(false);
 	    complete_answer = "";
-	}
-	break;
+
+        break;
 
     case BusyOnInitialCmds:
     case BusyOnCmd:
 	complete_answer += answer;
 
 	had_a_prompt = ends_with_prompt(complete_answer);
-
-	if (had_a_prompt)
-	    set_exception_state(false);
 
 	if (_on_answer != 0)
 	{
@@ -1121,8 +1086,6 @@ void GDBAgent::handle_input(string& answer)
 
 	if (ends_with_prompt(complete_answers[qu_index]))
 	{
-	    set_exception_state(false);
-
             // Answer is complete (GDB issued prompt)
 	    normalize_answer(complete_answers[qu_index]);
 
@@ -1170,9 +1133,6 @@ void GDBAgent::handle_input(string& answer)
 	::abort();
 	break;
     }
-
-    if (is_exception_answer(complete_answer))
-	set_exception_state(true);
 }
 
 // Write arbitrary data
@@ -1398,9 +1358,6 @@ string GDBAgent::quote_file(const string& file) const
 // Return a command that does nothing.
 string GDBAgent::nop_command(const char *comment) const
 {
-    if (type() == JDB)
-	return " ";
-
     return string("# ") + comment;	// Works for all other inferior debuggers
 }
 
@@ -1909,8 +1866,6 @@ void GDBAgent::abort()
     echoed_characters = -1;
     questions_waiting = false;
     complete_answer   = "";
-
-    set_exception_state(false);
 }
 
 // Return `clear ARG' command.  If CLEAR_NEXT is set, attempt to guess
@@ -1938,7 +1893,6 @@ string GDBAgent::clear_command(string pos, bool clear_next, int first_bp)
         {
         case BASH:
         case GDB:
-        case JDB:
             return "clear " + pos;
 
         case PERL:

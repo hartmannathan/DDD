@@ -97,8 +97,6 @@ private:
     // Read source text
     String read_local(const string& file_name, long& length, bool silent);
     String read_remote(const string& file_name, long& length, bool silent);
-    String read_class(const string& class_name, string& file_name, SourceOrigin& origin,
-                             long& length, bool silent);
     String read_from_gdb(const string& source_name, long& length, bool silent);
     String read_file(string& file_name, long& length, SourceOrigin& origin, bool silent);
 

@@ -12,12 +12,6 @@
         </init>
         <settings></settings>
     </bash>
-    <jdb>
-        <init>
-            <commands></commands>
-        </init>
-        <settings></settings>
-    </jdb>
     <make>
         <init>
             <commands></commands>

@@ -396,41 +396,6 @@ void BreakPoint::process_gdb(string& info_output)
     mycommands = commands;
 }
 
-void BreakPoint::process_jdb(string& info_output)
-{
-    int colon = info_output.index(':');
-    if (colon >= 0)
-    {
-	string class_name = info_output.before(colon);
-	int line_no = get_positive_nr(info_output.after(colon));
-	if (line_no >= 0 && !class_name.empty())
-	{
-	    // Strip JDB 1.2 info like `breakpoint', etc.
-	    strip_space(class_name);
-	    int last_space = class_name.index(" ", -1);
-	    if (last_space > 0)
-		class_name = class_name.after(last_space);
-
-	    locn[0].myfile_name = class_name;
-	    locn[0].myline_nr   = line_no;
-
-	    // Kill this line
-	    int beginning_of_line = colon;
-	    while (beginning_of_line >= 0 &&
-		   info_output[beginning_of_line] != '\n')
-		beginning_of_line--;
-	    beginning_of_line++;
-
-	    int next_nl = info_output.index('\n', colon);
-	    if (next_nl >= 0)
-		info_output = info_output.before(beginning_of_line)
-		    + info_output.from(next_nl);
-	    else
-		info_output = info_output.before(beginning_of_line);
-	}
-    }
-}
-
 void BreakPoint::process_perl(string& info_output)
 {
     // Format: [FILE:]
@@ -901,7 +866,7 @@ bool BreakPoint::get_state(std::ostream& os, int nr, bool as_dummy,
 
     const string num = "@" + itostring(nr) + "@";
 
-    gdb->restore_breakpoint_command (os, this, pos, num, cond, as_dummy);
+    gdb->restore_breakpoint_command(os, this, pos, num, cond, as_dummy);
 
     if (as_dummy && gdb->has_delete_command())
     {
@@ -1415,16 +1380,6 @@ void enable(const std::vector<int>& nrs)
 
       switch (gdb->type())
       {
-      case JDB:
-      {
-          int colon = bp_info.index(':');
-          if (colon < 0)
-              return -1;                // No breakpoint
-
-          file = bp_info.before(colon);
-          line = get_positive_nr(bp_info.after(colon));
-          break;
-      }
       case PERL:
       {
           string info_output = bp_info;
@@ -1535,34 +1490,28 @@ void enable(const std::vector<int>& nrs)
   // Remove file paths and argument lists from `where' output
   void setup_where_line(string& line)
   {
-      if (gdb->type() != JDB)
-      {
-          // Remove file paths (otherwise line can be too long for DBX)
-          //   ... n.b. with templates, line can still be rather long
-  #if RUNTIME_REGEX
-          static regex rxfilepath("[^\"\'` /]*/");
-  #endif
-          line.gsub(rxfilepath, "");
-      }
+        // Remove file paths (otherwise line can be too long for DBX)
+        //   ... n.b. with templates, line can still be rather long
+#if RUNTIME_REGEX
+        static regex rxfilepath("[^\"\'` /]*/");
+#endif
+        line.gsub(rxfilepath, "");
 
-      if (gdb->type() != JDB)
-      {
-          // Shorten argument lists `(a = 1, b = 2, ...)' to `()'
-  #if RUNTIME_REGEX
-          static regex rxarglist("[(][^0-9][^)]*[)]");
-  #endif
-          int start = index(line, rxarglist, "(", -1); // fix bug #33350: Threads window discards function name
-          if (start > 0)
-          {
-              int end = line.index(')', -1);
-              if (end > start)
-                  line = line.through(start) + line.from(end);
-          }
-      }
+        // Shorten argument lists `(a = 1, b = 2, ...)' to `()'
+#if RUNTIME_REGEX
+        static regex rxarglist("[(][^0-9][^)]*[)]");
+#endif
+        int start = index(line, rxarglist, "(", -1); // fix bug #33350: Threads window discards function name
+        if (start > 0)
+        {
+            int end = line.index(')', -1);
+            if (end > start)
+                line = line.through(start) + line.from(end);
+        }
 
-      const int min_width = 40;
-      if (int(line.length()) < min_width)
-          line += replicate(' ', min_width - line.length());
+        const int min_width = 40;
+        if (int(line.length()) < min_width)
+            line += replicate(' ', min_width - line.length());
   }
 
   // Process reply on 'info breakpoints'.
@@ -1612,7 +1561,6 @@ void enable(const std::vector<int>& nrs)
             break;
 
         case PERL:
-        case JDB:
         {
             // JDB and Perl have no breakpoint numbers.
             // Check if we already have a breakpoint at this location.

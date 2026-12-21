@@ -67,7 +67,6 @@ bool is_single_display_cmd (const string& cmd, GDBAgent *gdb)
 	return cmd.matches (rxsingle_display_cmd);
 
     case BASH:
-    case JDB:
     case MAKE:
     case PERL:
     case DEBUGGER_INVALID:
@@ -297,11 +296,7 @@ bool is_core_cmd (const string& cmd)
 bool is_thread_cmd (const string& cmd)
 {
 #if RUNTIME_REGEX
-    static regex rxthread_cmd("[ \t]*(thread"
-			      "|threadgroup"
-			      "|suspend"
-			      "|resume"
-	")([ \t]+.*)?");
+    static regex rxthread_cmd("[ \t]*thread([ \t]+.*)?");
 #endif
 
     return cmd.matches (rxthread_cmd);
@@ -322,7 +317,7 @@ bool is_assign_cmd(const string& cmd, GDBAgent *gdb)
 	return false;		// Setting command
 
     return cmd.matches(rxset1_cmd) || 
-	((type == GDB || type == JDB) && cmd.matches(rxset2_cmd)) ||
+	((type == GDB) && cmd.matches(rxset2_cmd)) ||
 	((type == PERL) && cmd.matches(rxset3_cmd));
 }
 
@@ -396,9 +391,6 @@ bool is_file_cmd (const string& cmd, GDBAgent *gdb)
 #endif
 	return cmd.matches (rxfile_cmd);
     }
-
-    case JDB:
-	return cmd.contains("load ", 0);
 
     case PERL:
 	return cmd.contains("exec ", 0);
@@ -485,16 +477,6 @@ bool is_cd_cmd (const string& cmd)
 #endif
 
     return cmd.matches(rxcd_cmd);
-}
-
-// True if CMD changes class path
-bool is_use_cmd (const string& cmd)
-{
-#if RUNTIME_REGEX
-    static regex rxuse_cmd("[ \t]*use[ \t]+.*");
-#endif
-
-    return cmd.matches(rxuse_cmd);
 }
 
 // True if CMD invokes `make'
@@ -634,7 +616,6 @@ int display_index (const string& gdb_answer, GDBAgent *gdb)
 	break;
 
     case BASH:
-    case JDB:
     case MAKE:
     case PERL:
 	prx = &rxdbx_begin_of_display;
@@ -780,7 +761,6 @@ static int display_info_index (const string& gdb_answer, GDBAgent *gdb)
 	break;
 
     case BASH:
-    case JDB:
     case MAKE:
     case PERL:
     case DEBUGGER_INVALID:
@@ -846,7 +826,6 @@ string read_next_disp_info (string& gdb_answer, GDBAgent *gdb)
 	}
     }
 
-    case JDB:
     case PERL:
     case BASH:
     case MAKE:
@@ -865,7 +844,6 @@ string get_info_disp_str (const string& display_info, GDBAgent *gdb)
     case GDB:
 	return display_info.after (":   ");
 
-    case JDB:
     case PERL:
     case BASH:
     case MAKE:
@@ -885,7 +863,6 @@ bool disp_is_disabled (const string& info_disp_str, GDBAgent *gdb)
 	return info_disp_str.length() > 0 && info_disp_str[0] == 'n';
 
     case BASH:
-    case JDB:
     case MAKE:
     case PERL:
     case DEBUGGER_INVALID:
@@ -917,7 +894,6 @@ string  read_disp_nr_str (string& display, GDBAgent *gdb)
 	return disp_nr;
     }
 
-    case JDB:
     case PERL:
     case BASH:
     case MAKE:
@@ -974,20 +950,7 @@ bool is_valid(const string& value, GDBAgent *gdb)
     if (value.contains("not valid"))
 	return false;
 
-    if (value.contains("Was expecting"))
-	return false;		// JDB 1.2
-
-    if (value.contains("incorrect type"))
-	return false;		// JDB 1.2
-
-    if (value.contains("not a valid"))
-	return false;		// JDB 1.2
-
-    if (value.contains("Encountered \"", 0))
-	return false;		// JDB 1.2
-
-    // In JDB 1.2, values start with `instance of'
-    if (!value.contains("instance of", 0) && value.matches(rxinvalid_value))
+    if (value.matches(rxinvalid_value))
 	return false;
 
     return true;

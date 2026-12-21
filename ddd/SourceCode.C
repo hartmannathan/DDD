@@ -41,7 +41,6 @@ char SourceCode_rcsid[] =
 #include "base/cook.h"
 #include "dbx-lookup.h"
 #include "file.h"
-#include "java.h"
 #include "base/misc.h"
 #include "post.h"
 #include "regexps.h"
@@ -360,50 +359,6 @@ String SourceCode::read_remote(const string& file_name, long& length,
     return text;
 }
 
-// Read class CLASS_NAME
-String SourceCode::read_class(const string& class_name,
-                              string& file_name, SourceOrigin& origin,
-                              long& length, bool silent)
-{
-    StatusDelay delay("Loading class " + quote(class_name));
-
-    String text = 0;
-    length = 0;
-
-    file_name = java_class_file(class_name);
-
-    if (!file_name.empty())
-    {
-        if (remote_gdb())
-            text = read_remote(file_name, length, true);
-        else
-        {
-            file_name = full_path(file_name);
-            text = read_local(file_name, length, true);
-        }
-    }
-
-    if (text != 0 && length != 0)
-    {
-        // Save class name for further reference
-        source_name_cache[file_name] = class_name;
-        origin = remote_gdb() ? ORIGIN_REMOTE : ORIGIN_LOCAL;
-        return text;
-    }
-    else
-    {
-        // Could not load class
-        file_name = class_name;
-        origin = ORIGIN_NONE;
-        delay.outcome = "failed";
-        if (!silent)
-            post_file_error(class_name,
-                            "Cannot access class " + quote(class_name),
-                            "class_error", source_text_w);
-
-        return 0;
-    }
-}
 
 #define HUGE_LINE_NUMBER "1000000"
 
@@ -415,8 +370,6 @@ String SourceCode::read_from_gdb(const string& file_name, long& length,
     length = 0;
     if (!can_do_gdb_command())
         return 0;
-    if (gdb->type() == JDB)
-        return 0;                // Won't work with JDB
 
     StatusDelay delay("Reading file " + quote(file_name) +
                       " from " + gdb->title());
@@ -434,10 +387,6 @@ String SourceCode::read_from_gdb(const string& file_name, long& length,
 
     case PERL:
         command = "l 1-" HUGE_LINE_NUMBER;
-        break;
-
-    case JDB:
-        command = "list " + file_name;
         break;
 
     case MAKE:  // Don't have a "list" function yet.
@@ -539,12 +488,6 @@ String SourceCode::read_file(string& file_name, long& length,
     origin = ORIGIN_NONE;
     string full_file_name = file_name;
 
-    if (gdb->type() == JDB && !file_name.contains('/'))
-    {
-        // FILE_NAME is a class name.  Search class in JDB `use' path.
-        text = read_class(file_name, full_file_name, origin, length, true);
-    }
-
     if (gdb->type() == PERL && file_name.contains('-', 0))
     {
         // Attempt to load `-e' in Perl or likewise
@@ -623,10 +566,7 @@ String SourceCode::read_file(string& file_name, long& length,
     if ((text == 0 || length == 0) && !silent)
     {
         // All failed - produce an appropriate error message.
-        if (gdb->type() == JDB)
-            text = read_class(file_name, full_file_name, origin,
-                              length, false);
-        else if (!remote_gdb())
+        if (!remote_gdb())
             text = read_local(full_file_name, length, false);
         else
             text = read_remote(full_file_name, length, false);
@@ -656,13 +596,6 @@ int SourceCode::read_current(string& file_name, bool force_reload, bool silent, 
         current_source = cached.text;
         current_origin = cached.origin;
         file_name      = cached.file_name;
-
-        if (gdb->type() == JDB)
-        {
-            // In JDB, a single source may contain multiple classes.
-            // Store current class name FILE_NAME as source name.
-            source_name_cache[file_name] = requested_file_name;
-        }
     }
     else
     {
@@ -945,19 +878,6 @@ string SourceCode::get_source_name(string filename)
         {
             // These debuggers use full file names.
             source = full_path(filename);
-        }
-        break;
-
-    case JDB:
-        if (source_name_cache.find(filename)!=source_name_cache.end())
-        {
-            // Use the source name as stored by read_class()
-            source = source_name_cache[filename];
-        }
-        if (source.empty())
-        {
-            source = basename(filename.chars());
-            strip_java_suffix(source);
         }
         break;
 

@@ -815,10 +815,10 @@ void gdb_button_command(const string& command, Widget origin)
     }
     else
     {
-	string c = command;
-	c.gsub("()", source_arg->get_string());
-	if (add_running_arguments(c, origin))
-	    gdb_command(c);
+        string c = command;
+        c.gsub("()", source_arg->get_string());
+        add_running_arguments(c);
+        gdb_command(c);
     }
 }
 

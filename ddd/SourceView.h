@@ -142,7 +142,6 @@ class SourceView {
     static void SelectFrameCB    (Widget, XtPointer, XtPointer);
     static void SelectRegisterCB (Widget, XtPointer, XtPointer);
     static void SelectThreadCB   (Widget, XtPointer, XtPointer);
-    static void ThreadCommandCB  (Widget, XtPointer, XtPointer);
 
     static void SetWatchModeCB(Widget, XtPointer, XtPointer);
     static void ActivateGlyphCB(Widget, XtPointer, XtPointer);
@@ -299,12 +298,6 @@ class SourceView {
 
     // The current directory
     static string current_pwd;
-
-    // The current JDB search path
-    static string current_class_path;
-
-    // The current JDB threadgroup.
-    static string current_threadgroup;
 
     // Some positions in assembler code.
     static string last_execution_file;
@@ -534,9 +527,6 @@ public:
     // Handle 'pwd' information
     static void process_pwd             (string& pwd_output);
 
-    // Handle 'use' information
-    static void process_use             (string& use_output);
-
     // Process the remainder of an output line
     static void check_remainder         (string& info_output);
 
@@ -585,7 +575,7 @@ public:
     // Refreshing dialogs
     static void refresh_stack_frames();
     static void refresh_registers();
-    static void refresh_threads(bool all_threadgroups);
+    static void refresh_threads();
 
     // Refreshing commands
     static string refresh_registers_command();
@@ -664,9 +654,6 @@ public:
 
     // Return current directory
     static string pwd() { return current_pwd; }
-
-    // Return current class path
-    static string class_path();
 
     // Return current source file name
     static string name_of_source() { return sourcecode.current_source_name(); }

@@ -641,10 +641,7 @@ static std::vector<string> recent_files;
 void add_to_recent(const string& file)
 {
     string full_path;
-    if (gdb->type() != JDB)
-	full_path = SourceView::full_path(file);
-    else
-	full_path = file;
+    full_path = SourceView::full_path(file);
 
     if (recent_files.size() > 0 && 
 	recent_files[recent_files.size() - 1] == full_path)
@@ -652,9 +649,7 @@ void add_to_recent(const string& file)
 
     for (int i = 0; i < int(recent_files.size()); i++)
 	if (recent_files[i] == full_path ||
-	    (!remote_gdb() && 
-	     gdb->type() != JDB &&
-	     same_file(recent_files[i], full_path)))
+	    (!remote_gdb() && same_file(recent_files[i], full_path)))
 	    recent_files[i] = ""; // Clear old entry
 
     recent_files.push_back(full_path);
@@ -690,8 +685,6 @@ static void update_recent_menu(const MMDesc *items)
 
     // Uniquify labels
     char sep = '/';
-    if (gdb->type() == JDB)
-	sep = '.';
 
     std::vector<string> labels;
     uniquify(recent_files, labels, sep);
@@ -713,7 +706,7 @@ static void update_recent_menu(const MMDesc *items)
 	{
 	    if (gdb->has_exec_files() && !is_debuggee_file(file))
 		sens = false;	// File not accessible
-	    else if (!gdb->has_classes() && !is_regular_file(file))
+	    else if (!is_regular_file(file))
 		sens = false;	// File not accessible
 	}
 

@@ -67,7 +67,6 @@ char comm_manager_rcsid[] =
 #include "history.h"
 #include "base/home.h"
 #include "index.h"
-#include "java.h"
 #include "options.h"
 #include "post.h"
 #include "question.h"
@@ -206,7 +205,6 @@ public:
     bool     refresh_initial_line;     // send 'info line' / `func'
     bool     refresh_recent_files;     // get program info
     bool     refresh_pwd;	       // send 'pwd'
-    bool     refresh_class_path;       // send 'use'
     bool     refresh_breakpoints;      // send 'info b'
     bool     refresh_where;            // send 'where'
     bool     refresh_frame;            // send 'frame'
@@ -238,7 +236,6 @@ public:
 	  refresh_initial_line(false),
 	  refresh_recent_files(false),
 	  refresh_pwd(false),
-	  refresh_class_path(false),
 	  refresh_breakpoints(false),
 	  refresh_where(false),
 	  refresh_frame(false),
@@ -286,7 +283,6 @@ static void process_batch(const string& answer, void *data = 0);
 
 // Process asynchronous GDB answers
 static void AsyncAnswerHP(Agent *, void *, void *);
-static void ExceptionStateHP(Agent *, void *, void *);
 
 static const string print_cookie = "4711";
 
@@ -355,8 +351,6 @@ void start_gdb()
     // Register asynchronous answer handler
     gdb->removeHandler(AsyncAnswer, AsyncAnswerHP);
     gdb->addHandler(AsyncAnswer, AsyncAnswerHP);
-    gdb->removeHandler(ExceptionState, ExceptionStateHP);
-    gdb->addHandler(ExceptionState, ExceptionStateHP);
 
     // Setup command data
     CmdData *cmd_data     = new CmdData;
@@ -417,10 +411,6 @@ void start_gdb()
 	extra_data->refresh_history_filename = true;
 	cmds.push_back("show history size");
 	extra_data->refresh_history_size = true;
-	break;
-
-    case JDB:
-	extra_data->refresh_initial_line = true;
 	break;
 
     case BASH:
@@ -560,10 +550,6 @@ void init_session(const string& restart, const string& settings,
 	    c.echo    = true;
 	    c.prompt  = true;
 	    c.check   = true;
-	}
-	else if (gdb->type() == JDB && is_use_cmd(c.command))
-	{
-	    c.check = true;
 	}
 
 	// Translate breakpoint numbers to the current base.
@@ -792,12 +778,6 @@ void send_gdb_command(string cmd,
 		    cmd = "info line " + arg;
 		    break;
 
-		case JDB:
-		    // Just lookup ARG; ignore `list' output
-		    verbose = false;
-		    cmd_data->lookup_arg = arg;
-		    break;
-
 		case PERL:
 		    // Perl `l' command issues a position anyway.
 		    break;
@@ -947,22 +927,6 @@ void send_gdb_command(string cmd,
 	    extra_data->refresh_initial_line = false;
 	    break;
 
-	case JDB:
-	    if (!is_reset_cmd && !gdb->has_debug_command())
-	    {
-		// JDB 1.2 cannot load classes.  Lookup source instead.
-		string cls = cmd.after(" ");
-		strip_space(cls);
-		if (!cls.empty())
-		{
-		    source_view->read_file(cls);
-
-		    // Don't show JDB's error message
-		    verbose = false;
-		}
-	    }
-	    break;
-
 	case GDB:
         case DEBUGGER_INVALID:
 	    break;		// FIXME
@@ -1049,12 +1013,6 @@ void send_gdb_command(string cmd,
 	extra_data->refresh_threads     = false;
 	extra_data->refresh_data        = true;
 
-	if (gdb->type() == JDB)
-	{
-	    // Get the current frame via `where'
-	    extra_data->refresh_where = true;
-	}
-
 	abort_undo = false;
     }
     else if (is_assign_cmd(cmd, gdb))
@@ -1101,17 +1059,6 @@ void send_gdb_command(string cmd,
 	extra_data->refresh_addr        = false;
 
 	abort_undo = false;
-    }
-    else if (gdb->type() == JDB && is_use_cmd(cmd))
-    {
-	extra_data->refresh_class_path  = true;
-	extra_data->set_command         = cmd;
-	extra_data->refresh_breakpoints = false;
-	extra_data->refresh_where       = false;
-	extra_data->refresh_frame       = false;
-	extra_data->refresh_registers   = false;
-	extra_data->refresh_threads     = false;
-	extra_data->refresh_addr        = false;
     }
     else if (is_setting_cmd(cmd))
     {
@@ -1221,9 +1168,7 @@ void send_gdb_command(string cmd,
 	cmd_data->user_answer = cmd.after(rxwhite) + " = ";
     }
 
-    if (extra_data->refresh_frame && 
-	!gdb->has_frame_command() && 
-	gdb->type() != JDB)
+    if (extra_data->refresh_frame && !gdb->has_frame_command())
     {
 	// We have a backtrace window open, but Perl has no ``frame''
 	// command to set the selected frame.  Use this hack instead.
@@ -1275,7 +1220,7 @@ void send_gdb_command(string cmd,
 	extra_data->refresh_registers = false;
     }
 
-    if (gdb->type() != GDB && gdb->type() != JDB)
+    if (gdb->type() != GDB)
     {
 	// No threads
 	extra_data->refresh_threads = false;
@@ -1336,7 +1281,6 @@ void send_gdb_command(string cmd,
 	}
 	if (extra_data->refresh_pwd)
 	    cmds.push_back(gdb->pwd_command());
-	assert(!extra_data->refresh_class_path);
 	if (extra_data->refresh_breakpoints)
 	    cmds.push_back("info breakpoints");
 	if (extra_data->refresh_where)
@@ -1369,29 +1313,6 @@ void send_gdb_command(string cmd,
 		sig = "";
 	    cmds.push_back("info handle " + sig);
 	}
-	break;
-
-    case JDB:
-	assert (!extra_data->refresh_pwd);
-	if (extra_data->refresh_class_path)
-	    cmds.push_back("use");
-	if (extra_data->refresh_breakpoints)
-	    cmds.push_back("clear");
-	if (extra_data->refresh_where)
-	    cmds.push_back(gdb->where_command());
-	assert (!extra_data->refresh_registers);
-	if (extra_data->refresh_threads)
-	    cmds.push_back("threads");
-	if (extra_data->refresh_data)
-	    extra_data->n_refresh_data = 
-		data_disp->add_refresh_data_commands(cmds);
-	if (extra_data->refresh_user)
-	    extra_data->n_refresh_user = 
-		data_disp->add_refresh_user_commands(cmds);
-	assert (!extra_data->refresh_history_filename);
-	assert (!extra_data->refresh_history_size);
-	assert (!extra_data->refresh_setting);
-	assert (!extra_data->refresh_handle);
 	break;
 
     case BASH:
@@ -1613,12 +1534,6 @@ static void partial_answer_received(const string& answer, void *data)
 //-----------------------------------------------------------------------------
 
 
-// Return current JDB frame; 0 if none
-inline int jdb_frame()
-{
-    return get_positive_nr(gdb->prompt().from("["));
-}
-
 // Command completed
 static void command_completed(void *data)
 {
@@ -1792,7 +1707,6 @@ static void command_completed(void *data)
 		// GDB always issues file names on positions...
 		break;
 
-	    case JDB:
 	    case PERL:
             case DEBUGGER_INVALID:
 		// FIXME
@@ -1803,12 +1717,7 @@ static void command_completed(void *data)
 		pos = file + ':' + pos;
 	}
 
-	if (gdb->type() == JDB && jdb_frame() > 1)
-	{
-	    // A breakpoint was reached at some lower frame.  Don't
-	    // change the current position now.
-	}
-	else if (cmd_data->new_exec_pos || cmd_data->new_frame_pos)
+	if (cmd_data->new_exec_pos || cmd_data->new_frame_pos)
 	{
 	    source_view->show_execution_position(pos, cmd_data->new_exec_pos, 
 						 pos_buffer->signaled_found());
@@ -1895,13 +1804,6 @@ static void command_completed(void *data)
 
 	// Invoke user-defined callback
 	cmd_data->user_callback(cmd_data->user_answer, cmd_data->user_data);
-    }
-
-    if (gdb->type() == JDB)
-    {
-	// Get a current program info to update the `recent files' list.
-	// (In JDB, there will be no debugger interaction.)
-	ProgramInfo info;
     }
 
     if (!cmd_data->lookup_arg.empty())
@@ -2237,9 +2139,6 @@ bool is_known_command(const string& answer)
     if (ans.contains("invoked in line mode")) // SCO DBX
 	return false;
 
-    if (ans.contains("huh?"))	              // JDB
-	return false;
-
     if (ans.contains("can't locate"))         // Perl
 	return false;
 
@@ -2376,7 +2275,6 @@ static void extra_completed (std::vector<string>& answers,
 	}
 
 	case BASH:
-	case JDB:
 	case MAKE:
 	case PERL:
 	{
@@ -2397,13 +2295,6 @@ static void extra_completed (std::vector<string>& answers,
     if (extra_data->refresh_pwd)
 	source_view->process_pwd(answers[qu_count++]);
 
-    if (extra_data->refresh_class_path)
-    {
-	string ans = answers[qu_count++];
-	source_view->process_use(ans);
-	process_show(extra_data->set_command, ans);
-    }
-
     if (extra_data->refresh_breakpoints)
     {
 	source_view->process_info_bp(answers[qu_count++], 
@@ -2414,20 +2305,6 @@ static void extra_completed (std::vector<string>& answers,
     if (extra_data->refresh_where)
     {
 	const string& where_output = answers[qu_count++];
-
-	if (gdb->type() == JDB)
-	{
-	    // In JDB, the first line issued by `where' is also the
-	    // current exec position in the current frame.
-	    PosBuffer pb;
-	    string w(where_output);
-	    pb.filter(w);
-	    pb.answer_ended();
-
-	    if (pb.pos_found())
-		source_view->show_execution_position(pb.get_position());
-	}
-
 	source_view->process_where(where_output);
     }
     else
@@ -2437,29 +2314,18 @@ static void extra_completed (std::vector<string>& answers,
 
     if (extra_data->refresh_frame)
     {
-	if (gdb->type() == JDB)
-	{
-	    // In JDB, the current frame is part of the prompt.
-	    string prompt = gdb->prompt();
-	    source_view->process_frame(prompt);
-	}
-	else
-	{
-	    string& answer = answers[qu_count++];
+        string& answer = answers[qu_count++];
 
-	    if (extra_data->refresh_pc)
-	    {
-		PosBuffer pb;
-		pb.filter(answer);
-		if (pb.pos_found())
-		    source_view->show_execution_position(pb.get_position(), 
-							 true);
-		if (pb.pc_found())
-		    source_view->show_pc(pb.get_pc(), 
-					 XmHIGHLIGHT_SELECTED, true);
-	    }
-	    source_view->process_frame(answer);
-	}
+        if (extra_data->refresh_pc)
+        {
+            PosBuffer pb;
+            pb.filter(answer);
+            if (pb.pos_found())
+                source_view->show_execution_position(pb.get_position(), true);
+            if (pb.pc_found())
+                source_view->show_pc(pb.get_pc(), XmHIGHLIGHT_SELECTED, true);
+        }
+        source_view->process_frame(answer);
     }
     else
     {
@@ -2562,62 +2428,11 @@ static void extra_completed (std::vector<string>& answers,
 //-----------------------------------------------------------------------------
 
 static string answer_buffer = "";
-static bool exception_state = false;
 
 static void AsyncAnswerHP(Agent *source, void *, void *call_data)
 {
     const string& answer = *((const string *)call_data);
-    GDBAgent *gdb = ptr_cast(GDBAgent, source);
-
-    if (gdb->type() == JDB && !exception_state)
-    {
-	// In JDB, any thread may hit a breakpoint asynchronously.
-	// Fetch its position.
-	answer_buffer += answer;
-	if (gdb->ends_with_prompt(answer_buffer))
-	{
-	    PosBuffer pb;
-	    pb.filter(answer_buffer);
-	    pb.answer_ended();
-	    if (pb.pos_found())
-		source_view->show_execution_position(pb.get_position());
-
-	    answer_buffer = "";
-	}
-    }
-
     _gdb_out(answer);
 }
 
-static void ExceptionStateHP(Agent *, void *, void *call_data)
-{
-    // Be sure not to mistake internal exceptions for breakpoints
-    exception_state = (int)(long)call_data;
-    if (exception_state)
-	answer_buffer = "";
-}
 
-
-//-----------------------------------------------------------------------------
-// JDB is configured when help is retrieved
-//-----------------------------------------------------------------------------
-
-// Configure JDB
-void configure_jdb(const string& all_help)
-{
-    gdb->has_debug_command(all_help.contains("load "));
-    gdb->has_watch_command(
-	all_help.contains("watch ") ? WATCH_ACCESS | WATCH_CHANGE : 0);
-
-    if (!gdb->has_debug_command())
-    {
-	// Load initial source
-	const char * const *argv = saved_argv();
-	int argc = 0;
-	while (argv[argc] != 0)
-	    argc++;
-	DebuggerInfo info(argc, argv);
-	if (!info.arg.empty())
-	    gdb_command(gdb->debug_command(info.arg));
-    }
-}

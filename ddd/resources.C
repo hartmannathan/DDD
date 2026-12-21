@@ -364,16 +364,6 @@ XtResource ddd_resources[] = {
     },
 
     {
-        XTRESSTR(XtNjdbDisplayShortcuts),
-        XTRESSTR(XtCDisplayShortcuts),
-        XtRString,
-        sizeof(String),
-        XtOffsetOf(AppData, jdb_display_shortcuts),
-        XtRString,
-        XtPointer("")
-    },
-
-    {
         XTRESSTR(XtNperlDisplayShortcuts),
         XTRESSTR(XtCDisplayShortcuts),
         XtRString,

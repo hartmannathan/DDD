@@ -123,17 +123,6 @@ void translate_command(string& command)
 {
     switch(gdb->type())
     {
-    case JDB:
-	// Typing ^C at JDB kills it, which is not what the user
-	// expects.  Simply suspend all threads instead.
-	if (command == '\003')
-	    command = "suspend";
-
-	// JDB uses `step up' instead of `finish'.
-	if (command == "finish")
-	    command = "step up";
-	break;
-
     case PERL:
 	// PERL only has one-letter commands
         // BASHDB doesn't but it accepts perl's one-letter commands
