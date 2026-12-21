@@ -165,7 +165,6 @@ protected:
     bool _has_display_command;
     bool _has_clear_command;
     bool _has_pwd_command;
-    bool _has_make_command;
     bool _has_jump_command;
     bool _has_regs_command;
     WatchMode _has_watch_command;
@@ -298,10 +297,6 @@ public:
     // True if debugger has `pwd' command
     bool has_pwd_command() const       { return _has_pwd_command; }
     bool has_pwd_command(bool val)     { return _has_pwd_command = val; }
-
-    // True if debugger has `make' command
-    bool has_make_command() const      { return _has_make_command; }
-    bool has_make_command(bool val)    { return _has_make_command = val; }
 
     // True if debugger has `jump' command
     bool has_jump_command() const      { return _has_jump_command; }
@@ -617,7 +612,6 @@ public:
     string disassemble_command(const string &start, const string& end ) const {
       return disassemble_command(start, end.chars() );
     }
-    virtual string make_command(const string& args) const { /*UNUSED*/ (void (args)); return ""; }
     virtual string jump_command(const string& pc) const { /*UNUSED*/ (void (pc)); return ""; }
     virtual string regs_command(bool all = true) const { /*UNUSED*/ (void (all)); return ""; }
     virtual string watch_command(const string& expr, WatchMode w = WATCH_CHANGE) const {

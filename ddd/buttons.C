@@ -985,8 +985,6 @@ void set_buttons(Widget buttons, const _XtString _button_list, bool manage)
 	    callback = gdbCompleteCB;
 	else if (name == "Apply")
 	    callback = gdbApplyCB;
-	else if (name == "Make")
-	    callback = gdbMakeAgainCB;
 	else if (name == "Undo" || name == "Back")
 	{
 	    callback = gdbUndoCB;

@@ -109,16 +109,6 @@ string GDBAgent_MAKE::print_command(const char *expr, bool internal) const
 
 string GDBAgent_MAKE::pwd_command() const { return "shell pwd"; }
 
-string GDBAgent_MAKE::make_command(const string& args) const
-{
-    string cmd = "shell make";
-
-    if (args.empty())
-	return cmd;
-    else
-	return cmd + " " + args;
-}
-
 string GDBAgent_MAKE::echo_command(const string& text) const 
 {
   return "examine " + quote(text);

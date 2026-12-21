@@ -57,7 +57,7 @@ char args_rcsid[] =
 
 
 //-----------------------------------------------------------------------------
-// Run, Make, and CD Dialogs
+// Run and CD Dialogs
 //-----------------------------------------------------------------------------
 
 // Argument storage
@@ -66,12 +66,6 @@ static Widget run_arguments_w;
 static std::vector<string> run_arguments;
 static string last_run_argument;
 static bool run_arguments_updated = false;
-
-static Widget make_dialog;
-static std::vector<string> make_arguments;
-static Widget make_arguments_w;
-static bool make_arguments_updated = false;
-static string last_make_argument;
 
 static Widget cd_dialog;
 static std::vector<string> cd_arguments;
@@ -154,21 +148,6 @@ void add_to_arguments(const string& line)
 	add_argument(args, run_arguments, last_run_argument, 
 		     run_arguments_updated);
     }
-    else if (is_make_cmd(line))
-    {
-	string args = line.after("make");
-	args = args.after(rxwhite);
-	add_argument(args, make_arguments, last_make_argument, 
-		     make_arguments_updated);
-    }
-    else if (gdb->type() == PERL && line.contains("system 'make", 0))
-    {
-	string args = line.after("make");
-	args = args.after(rxwhite);
-	args = args.before("'");
-	add_argument(args, make_arguments, last_make_argument, 
-		     make_arguments_updated);
-    }
     else if (is_cd_cmd(line))
     {
 	string dir = line.after("cd");
@@ -235,12 +214,6 @@ static void update_run_arguments()
 		     last_run_argument, run_arguments_updated);
 }
 
-static void update_make_arguments()
-{
-    update_arguments(make_dialog, make_arguments_w, make_arguments,
-		     last_make_argument, make_arguments_updated);
-}
-
 static void update_cd_arguments()
 {
     update_arguments(cd_dialog, cd_arguments_w, cd_arguments,
@@ -250,7 +223,6 @@ static void update_cd_arguments()
 void update_arguments()
 {
     update_run_arguments();
-    update_make_arguments();
     update_cd_arguments();
 }
 
@@ -325,77 +297,6 @@ void gdbRunCB(Widget w, XtPointer, XtPointer)
     update_run_arguments();
     manage_and_raise(run_dialog);
 }
-
-
-//-----------------------------------------------------------------------------
-// Make Dialog
-//-----------------------------------------------------------------------------
-
-// Set program arguments from list
-static void SelectMakeArgsCB(Widget, XtPointer, XtPointer call_data)
-{
-    XmListCallbackStruct *cbs = (XmListCallbackStruct *)call_data;
-    int pos = cbs->item_position - 1;
-    const string& args = make_arguments[pos];
-    
-    Widget text_w = XmSelectionBoxGetChild(make_dialog, XmDIALOG_TEXT);
-    XmTextSetString(text_w, XMST(args.chars()));
-}
-
-// Make program with given arguments
-static void gdbMakeDCB(Widget, XtPointer, XtPointer)
-{
-    Widget text = XmSelectionBoxGetChild(make_dialog, XmDIALOG_TEXT);
-    String _args = XmTextGetString(text);
-    string args(_args);
-    XtFree(_args);
-
-    gdb_command(gdb->make_command(args));
-}
-
-void gdbMakeAgainCB(Widget, XtPointer, XtPointer)
-{
-    gdb_command(gdb->make_command(last_make_argument));
-}
-
-// Create `Make' dialog
-void gdbMakeCB(Widget w, XtPointer, XtPointer)
-{
-    if (!gdb->has_make_command())
-	return;
-
-    if (make_dialog == 0)
-    {
-	Arg args[10];
-	int arg = 0;
-
-	make_dialog = 
-	    verify(XmCreateSelectionDialog(find_shell(w), 
-					   XMST("make_dialog"), 
-					   args, arg));
-	XtUnmanageChild(XmSelectionBoxGetChild(make_dialog, 
-					       XmDIALOG_APPLY_BUTTON));
-
-	Delay::register_shell(make_dialog);
-	XtAddCallback(make_dialog, XmNokCallback,     gdbMakeDCB, 0);
-	XtAddCallback(make_dialog, XmNapplyCallback,  gdbMakeDCB, 0);
-	XtAddCallback(make_dialog, XmNhelpCallback,   ImmediateHelpCB, 0);
-
-	make_arguments_w = XmSelectionBoxGetChild(make_dialog, XmDIALOG_LIST);
-	XtAddCallback(make_arguments_w, XmNsingleSelectionCallback,
-		      SelectMakeArgsCB, 0);
-	XtAddCallback(make_arguments_w, XmNmultipleSelectionCallback,
-		      SelectMakeArgsCB, 0);
-	XtAddCallback(make_arguments_w, XmNextendedSelectionCallback,
-		      SelectMakeArgsCB, 0);
-	XtAddCallback(make_arguments_w, XmNbrowseSelectionCallback,
-		      SelectMakeArgsCB, 0);
-    }
-
-    update_make_arguments();
-    manage_and_raise(make_dialog);
-}
-
 
 
 //-----------------------------------------------------------------------------

@@ -142,14 +142,6 @@ string GDBAgent_PERL::info_locals_command() const { return "V"; }
 
 string GDBAgent_PERL::pwd_command() const { return "p $ENV{'PWD'} || `pwd`"; }
 
-string GDBAgent_PERL::make_command(const string& args) const
-{
-    if (args.empty())
-	return "system 'make'";
-    else
-	return "system 'make " + args + "'";
-}
-
 string GDBAgent_PERL::echo_command(const string& text) const 
 {
     return "print DB::OUT " + quote(text, '\"');

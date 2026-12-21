@@ -39,7 +39,6 @@ public:
     string print_command(const char *expr, bool internal=true) const override;
     string history_file() const override;
     string info_display_command() const override { return "info display"; }
-    string make_command(const string& target) const override;
     string jump_command(const string& pc) const override { return "jump " + pc; }
     string regs_command(bool all = true) const override;
     string watch_command(const string&, WatchMode) const override;

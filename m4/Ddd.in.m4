@@ -1289,11 +1289,8 @@ Ddd*XmFileSelectionBox*XmTextField.@TRANSLATIONS@: \
 #override\n COMPLETE_TRANSLATIONS(file) CLIPBOARD_TRANSLATIONS
 
 
-! In `print', `make', and `cd' dialogs, use a `file' completion, too.
+! In `print' and `cd' dialogs, use a `file' completion, too.
 Ddd*print*XmTextField.@TRANSLATIONS@:        	   \
-#override\n COMPLETE_TRANSLATIONS(file) CLIPBOARD_TRANSLATIONS
-
-Ddd*make_dialog*XmTextField.@TRANSLATIONS@:        \
 #override\n COMPLETE_TRANSLATIONS(file) CLIPBOARD_TRANSLATIONS
 
 Ddd*cd_dialog*XmTextField.@TRANSLATIONS@:          \
@@ -1903,7 +1900,6 @@ DESC(Detach Process, [detach a process previously attached])\n\
 \n\
 DESC(Print Graph..., [print the data display graph])\n\
 DESC(Change Directory..., [change current directory])\n\
-DESC(Make..., [run the make program])\n\
 \n\
 DESC(Close, [close this window])\n\
 DESC(Restart, [restart DDD])\n\
@@ -1980,20 +1976,6 @@ Ddd*menubar*fileMenu.cd.labelString:	 Change Directory...
 Ddd*menubar*fileMenu.cd.mnemonic:	 i
 Ddd*menubar*fileMenu.cd.documentationString:  \
 @rm Change the current directory
-
-Ddd*menubar*fileMenu.make.labelString:	 Make...
-Ddd*menubar*fileMenu.make.mnemonic:	 M
-Ddd*menubar*fileMenu.make.accelerator:      ~Shift Ctrl<Key>M
-Ddd*menubar*fileMenu.make.acceleratorText:  @accel Ctrl+M
-Ddd*menubar*fileMenu.make.documentationString:  \
-@rm Run the make program
-
-Ddd*menubar*fileMenu.makeAgain.labelString:	 Make Again
-Ddd*menubar*fileMenu.makeAgain.mnemonic:	 i
-Ddd*menubar*fileMenu.makeAgain.accelerator:      Shift Ctrl<Key>M
-Ddd*menubar*fileMenu.makeAgain.acceleratorText:  @accel Shift+Ctrl+M
-Ddd*menubar*fileMenu.makeAgain.documentationString:  \
-@rm Run the make program with the most recently given arguments
 
 Ddd*menubar*fileMenu.close.labelString:	 Close
 Ddd*menubar*fileMenu.close.mnemonic:	 C
@@ -6185,23 +6167,6 @@ such that you can re-use them at a later time.\n\
 Select specific arguments to have them copied to the argument prompt.\n\
 \n\
 Click on LBL(Run) to start the debugged program with the selected arguments.
-
-
-Ddd*make_dialog.dialogTitle: DDD: Make
-Ddd*make_dialog.listLabelString:	Targets
-Ddd*make_dialog.selectionLabelString:	Make Target
-Ddd*make_dialog.okLabelString:		Make
-
-Ddd*make_dialog*selectionPolicy:	XmSINGLE_SELECT
-
-Ddd*make_dialog*helpString:	\
-@rm You can now start the make program.\n\
-\n\
-DDD keeps track of the arguments you gave to the make program,\n\
-such that you can re-use them at a later time.\n\
-Select specific arguments to have them copied to the argument prompt.\n\
-\n\
-Click on LBL(Make) to start the make program with the selected arguments.
 
 
 Ddd*cd_dialog.dialogTitle: DDD: Change Directory

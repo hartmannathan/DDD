@@ -612,7 +612,6 @@ Machine-Level Debugging
 Changing the Program
 
 * Editing Source Code::         You can invoke a source editor from @DDD{}.
-* Recompiling::                 Invoking @code{make} from within @DDD{}.
 * Patching::                    Changing source and object code.
 
 Editing Source Code
@@ -3195,8 +3194,7 @@ The @DDD{} Menu Bar gives you access to all @DDD{} functions.
 @item File
 @lbindex File
 Perform file-related operations such as selecting programs, processes,
-and sessions, printing graphs, recompiling, as well as exiting
-@DDD{}.
+and sessions, printing graphs, as well as exiting @DDD{}.
 
 @item Edit
 @lbindex Edit
@@ -3286,8 +3284,8 @@ enabled.
 @lbindex File
 
 The @samp{File} menu contains file-related operations such as selecting
-programs, processes, and sessions, printing graphs, recompiling, as well
-as exiting @DDD{}.
+programs, processes, and sessions, printing graphs, as well as exiting
+@DDD{}.
 
 @table @code
 @item Open Program
@@ -3342,12 +3340,6 @@ details.
 @lbindex Change Directory
 Change the working directory of your program.  @xref{Working Directory}, 
 for details.
-
-@item Make
-@lbindex Make
-@kindex Ctrl+M
-Run the @code{make} program (@key{Ctrl+M}).  @xref{Recompiling}, for
-details.
 
 @item Close
 @lbindex Close
@@ -10008,12 +10000,11 @@ is zero, the entire current function is disassembled.
 @node Changing the Program
 @chapter Changing the Program
 
-@DDD{} offers some basic facilities to edit and recompile the
-source code, as well as patching executables and core files.
+@DDD{} offers some basic facilities to edit the source code, as well
+as patching executables and core files.
 
 @menu
 * Editing Source Code::         You can invoke a source editor from @DDD{}.
-* Recompiling::                 Invoking @code{make} from within @DDD{}.
 * Patching::                    Changing source and object code.
 @end menu
 
@@ -10097,21 +10088,6 @@ Emacs editor running @command{emacsserver}:
 @example
 Ddd*editCommand: emacsclient +@@LINE@@ @@FILE@@
 @end example
-
-
-@node Recompiling
-@section Recompiling
-@cindex Recompiling
-@cindex Source code, recompiling
-@pindex make
-@lbindex Make
-@cindex Make, invoking
-
-To recompile the source code using @command{make}, you can select
-@samp{File @result{} Make}.  This pops up a dialog where you can enter a
-@emph{Make Target}---typically the name of the executable.  Clicking on
-the @samp{Make} button invokes the @command{make} program with the given
-target.
 
 
 @node Patching
@@ -10570,9 +10546,6 @@ Edit current source file.
 
 @item Forward
 Lookup next selected source position.
-
-@item Make
-Invoke the @samp{make} program, using the most recently given arguments.
 
 @item Next
 Show next command

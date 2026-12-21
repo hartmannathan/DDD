@@ -111,16 +111,6 @@ string GDBAgent_BASH::info_locals_command() const { return "V"; }
 
 string GDBAgent_BASH::pwd_command() const { return "!! pwd"; }
 
-string GDBAgent_BASH::make_command(const string& args) const
-{
-    string cmd = "shell make";
-
-    if (args.empty())
-	return cmd;
-    else
-	return cmd + " " + args;
-}
-
 string GDBAgent_BASH::watch_command(const string& expr, WatchMode w) const
 {
     if ((has_watch_command() & w) != w)

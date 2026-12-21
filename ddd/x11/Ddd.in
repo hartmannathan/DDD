@@ -1440,54 +1440,8 @@ Ctrl<Key>osfBackSpace:	delete-previous-word()	    \n\
 ~Shift Ctrl<Key>V:      paste-clipboard()           \n
 
 
-! In `print', `make', and `cd' dialogs, use a `file' completion, too.
+! In `print' and `cd' dialogs, use a `file' completion, too.
 @Ddd@*print*XmTextField.@TRANSLATIONS@:        	   \
-#override\n \
-Shift Ctrl<Key>E:     	gdb-command(run)\n\
-Shift Ctrl<Key>K:       gdb-command(kill)\n\
-Ctrl<Key>bracketleft:   gdb-command(until)\n\
-Ctrl<Key>bracketright:  gdb-command(finish)\n\
-~Shift Ctrl<Key>I:      gdb-command(step)\n\
-Shift Ctrl<Key>I:       gdb-command(stepi)\n\
-~Shift Ctrl<Key>J:      gdb-command(next)\n\
-Shift Ctrl<Key>J:       gdb-command(nexti)\n\
-~Shift Ctrl<Key>T:      gdb-command(cont)\n\
-Shift Ctrl<Key>T:       gdb-command(signal 0)\n \
-~Shift Ctrl<Key>A:	@ddd@-select-all()	    \n\
-Shift Ctrl<Key>A:	select-all()	    	    \n\
-Ctrl<Key>B:		gdb-backward-character()    \n\
-Ctrl<Key>D:		delete-next-character()     \n\
-~Ctrl ~Shift<Key>Delete:delete-next-character()     \n\
-Ctrl<Key>E:		end-of-line()               \n\
-Ctrl<Key>F:		gdb-forward-character()	    \n\
-Ctrl<Key>G:		gdb-control(^C)		    \n\
-<Key>Break:		gdb-interrupt()		    \n\
-Ctrl<Key>H:		delete-previous-character() \n\
-~Shift Ctrl<Key>K:	delete-to-end-of-line()	    \n\
-Ctrl<Key>U: 		beginning-of-line()	    \
-			delete-to-end-of-line()	    \n\
-Ctrl<Key>W:		delete-previous-word()	    \n\
-Ctrl<Key>osfBackSpace:	delete-previous-word()	    \n\
-~Shift <Key>R7:		beginning-of-line()	    \n\
-~Shift <Key>R13:	end-of-line()		    \n\
-~Shift <Key>Home:	beginning-of-line()	    \n\
-~Shift <Key>End:	end-of-line()		    \n\
-<Key>Escape:	        gdb-interrupt()             \n\
-<Key>osfCancel:         gdb-interrupt()             \n\
-~Ctrl ~Shift<Key>osfBeginLine: beginning-of-line()  \n\
-~Ctrl ~Shift<Key>osfEndLine:   end-of-line()        \n\
-~Ctrl ~Shift<Key>osfBeginData: beginning-of-line()  \n\
-~Ctrl ~Shift<Key>osfEndData:   end-of-line()        \n\
-~Ctrl Shift<Key>Delete:  cut-clipboard()            \n\
-~Shift Ctrl<Key>Insert:  copy-clipboard()           \n\
-~Ctrl Shift<Key>Insert:  paste-clipboard()          \n\
-~Ctrl ~Shift<Key>Insert: toggle-overstrike()        \n \
-~Shift <Key>Tab:	gdb-complete-tab(file)	    \n \
-~Shift Ctrl<Key>X:      cut-clipboard()             \n\
-~Shift Ctrl<Key>C:      copy-clipboard()            \n\
-~Shift Ctrl<Key>V:      paste-clipboard()           \n
-
-@Ddd@*make_dialog*XmTextField.@TRANSLATIONS@:        \
 #override\n \
 Shift Ctrl<Key>E:     	gdb-command(run)\n\
 Shift Ctrl<Key>K:       gdb-command(kill)\n\
@@ -2860,7 +2814,6 @@ Click on @charset Find@small>> @charset()@rm  to search the previous occurrence 
 \n\
 @tt \342\227\276 @bf Print Graph...@rm  @tt -@rm  print the data display graph.\n\
 @tt \342\227\276 @bf Change Directory...@rm  @tt -@rm  change current directory.\n\
-@tt \342\227\276 @bf Make...@rm  @tt -@rm  run the make program.\n\
 \n\
 @tt \342\227\276 @bf Close@rm  @tt -@rm  close this window.\n\
 @tt \342\227\276 @bf Restart@rm  @tt -@rm  restart @DDD@.\n\
@@ -2883,7 +2836,6 @@ Click on @charset Find@small>> @charset()@rm  to search the previous occurrence 
 \n\
 @tt \342\227\276 @bf Print Graph...@rm  @tt -@rm  print the data display graph.\n\
 @tt \342\227\276 @bf Change Directory...@rm  @tt -@rm  change current directory.\n\
-@tt \342\227\276 @bf Make...@rm  @tt -@rm  run the make program.\n\
 \n\
 @tt \342\227\276 @bf Close@rm  @tt -@rm  close this window.\n\
 @tt \342\227\276 @bf Restart@rm  @tt -@rm  restart @DDD@.\n\
@@ -2957,20 +2909,6 @@ Click on @charset Find@small>> @charset()@rm  to search the previous occurrence 
 @Ddd@*menubar*fileMenu.cd.mnemonic:	 i
 @Ddd@*menubar*fileMenu.cd.documentationString:  \
 @rm Change the current directory
-
-@Ddd@*menubar*fileMenu.make.labelString:	 Make...
-@Ddd@*menubar*fileMenu.make.mnemonic:	 M
-@Ddd@*menubar*fileMenu.make.accelerator:      ~Shift Ctrl<Key>M
-@Ddd@*menubar*fileMenu.make.acceleratorText:  @accel Ctrl+M
-@Ddd@*menubar*fileMenu.make.documentationString:  \
-@rm Run the make program
-
-@Ddd@*menubar*fileMenu.makeAgain.labelString:	 Make Again
-@Ddd@*menubar*fileMenu.makeAgain.mnemonic:	 i
-@Ddd@*menubar*fileMenu.makeAgain.accelerator:      Shift Ctrl<Key>M
-@Ddd@*menubar*fileMenu.makeAgain.acceleratorText:  @accel Shift+Ctrl+M
-@Ddd@*menubar*fileMenu.makeAgain.documentationString:  \
-@rm Run the make program with the most recently given arguments
 
 @Ddd@*menubar*fileMenu.close.labelString:	 Close
 @Ddd@*menubar*fileMenu.close.mnemonic:	 C
@@ -7485,23 +7423,6 @@ such that you can re-use them at a later time.\n\
 Select specific arguments to have them copied to the argument prompt.\n\
 \n\
 Click on @bf Run@rm  to start the debugged program with the selected arguments.
-
-
-@Ddd@*make_dialog.dialogTitle: @DDD@: Make
-@Ddd@*make_dialog.listLabelString:	Targets
-@Ddd@*make_dialog.selectionLabelString:	Make Target
-@Ddd@*make_dialog.okLabelString:		Make
-
-@Ddd@*make_dialog*selectionPolicy:	XmSINGLE_SELECT
-
-@Ddd@*make_dialog*helpString:	\
-@rm You can now start the make program.\n\
-\n\
-@DDD@ keeps track of the arguments you gave to the make program,\n\
-such that you can re-use them at a later time.\n\
-Select specific arguments to have them copied to the argument prompt.\n\
-\n\
-Click on @bf Make@rm  to start the make program with the selected arguments.
 
 
 @Ddd@*cd_dialog.dialogTitle: @DDD@: Change Directory

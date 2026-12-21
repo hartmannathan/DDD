@@ -808,7 +808,6 @@ struct FileItems {
                     Attach, Detach, Sep3,
                     Print, PrintAgain, Sep4,
                     CD, Sep5,
-                    Make, MakeAgain, Sep6,
                     Close, Restart, Exit
     };
 };
@@ -827,8 +826,6 @@ DECL_WR(OpenSessionCB);
 DECL_WR(SaveSessionAsCB);
 DECL_WR(gdbOpenProcessCB);
 DECL_WR(gdbChangeDirectoryCB);
-DECL_WR(gdbMakeCB);
-DECL_WR(gdbMakeAgainCB);
 
 #define FILE_MENU(recent_menu) \
 { \
@@ -857,11 +854,6 @@ DECL_WR(gdbMakeAgainCB);
     { "separator",     MMSeparator | MMUnmanaged, MMNoCB, 0, 0, 0, 0 }, \
     { "cd",            MMPush, \
         { WhenReady, XtPointer(&WR_gdbChangeDirectoryCB) }, 0, 0, 0, 0 }, \
-    { "separator",     MMSeparator | MMUnmanaged, MMNoCB, 0, 0, 0, 0 }, \
-    { "make",          MMPush, \
-        { WhenReady, XtPointer(&WR_gdbMakeCB) }, 0, 0, 0, 0 }, \
-    { "makeAgain",     MMPush | MMUnmanaged, \
-        { WhenReady, XtPointer(&WR_gdbMakeAgainCB) }, 0, 0, 0, 0 }, \
     MMSep, \
     { "close",         MMPush, { DDDCloseCB, 0 }, 0, 0, 0, 0 }, \
     { "restart",       MMPush, { DDDRestartCB, 0 }, 0, 0, 0, 0 }, \
@@ -7294,15 +7286,6 @@ static void setup_options()
     set_sensitive(command_file_menu[FileItems::Detach].widget,    have_detach);
     set_sensitive(source_file_menu[FileItems::Detach].widget,     have_detach);
     set_sensitive(data_file_menu[FileItems::Detach].widget,       have_detach);
-
-    bool have_make = gdb->has_make_command() || gdb->has_shell_command();
-    set_sensitive(command_file_menu[FileItems::Make].widget,        have_make);
-    set_sensitive(source_file_menu[FileItems::Make].widget,         have_make);
-    set_sensitive(data_file_menu[FileItems::Make].widget,           have_make);
-
-    set_sensitive(command_file_menu[FileItems::MakeAgain].widget,   have_make);
-    set_sensitive(source_file_menu[FileItems::MakeAgain].widget,    have_make);
-    set_sensitive(data_file_menu[FileItems::MakeAgain].widget,      have_make);
 
     bool have_cd = gdb->has_cd_command();
     set_sensitive(command_file_menu[FileItems::CD].widget,            have_cd);

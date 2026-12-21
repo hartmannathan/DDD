@@ -479,16 +479,6 @@ bool is_cd_cmd (const string& cmd)
     return cmd.matches(rxcd_cmd);
 }
 
-// True if CMD invokes `make'
-bool is_make_cmd (const string& cmd)
-{
-#if RUNTIME_REGEX
-    static regex rxmake_cmd("[ \t]*(sh[ \t]+|!)?make([ \t]+.*)?");
-#endif
-
-    return cmd.matches(rxmake_cmd);
-}
-
 // True if CMD quits GDB
 bool is_quit_cmd (const string& cmd)
 {

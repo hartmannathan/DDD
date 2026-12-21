@@ -152,21 +152,6 @@ string GDBAgent_GDB::history_file() const
         return "./.gdb_history";
 }
 
-string GDBAgent_GDB::make_command(const string& args) const
-{
-    string cmd;
-
-    if (has_make_command())
-	cmd = "make";
-    else
-	cmd = "sh make";
- 
-   if (args.empty())
-	return cmd;
-    else
-	return cmd + " " + args;
-}
-
 string GDBAgent_GDB::regs_command(bool all) const
 {
     if (all)

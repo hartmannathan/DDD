@@ -40,7 +40,6 @@ public:
     }
     string info_args_command() const override { return info_locals_command(); }
     string pwd_command() const override;
-    string make_command(const string& target) const override;
     string kill_command() const override { return "quit"; }
     string echo_command(const string& text) const override;
     string condition_command(const string& bp, const char *expr) const override
