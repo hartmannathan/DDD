@@ -59,11 +59,12 @@ bool GDBAgent_BASH::ends_with_prompt (const string& ans)
     string answer = ans;
     strip_control(answer);
 
-    // Any line ending in `bashdb<...> ' is a prompt.
+    // Any line ending in `bashdb<...> ' is a prompt; `zshdb<...> ' for
+    // the Zsh debugger.
     // Since N does not make sense in DDD, we use `DB<> ' instead.
 
 #if RUNTIME_REGEX
-    static regex rxbashprompt("bashdb<+[(]*[0-9][)]*>+");
+    static regex rxbashprompt("(bash|zsh)db<+[(]*[0-9]*[)]*>+");
 #endif
 
     int i = answer.length() - 1;
@@ -71,7 +72,7 @@ bool GDBAgent_BASH::ends_with_prompt (const string& ans)
         return false;
 
     while (i >= 0 && answer[i] != '\n' ) {
-      if (answer.contains("bashdb<", i)) {
+      if (answer.contains("bashdb<", i) || answer.contains("zshdb<", i)) {
         string possible_prompt = answer.from(i);
         if (possible_prompt.matches(rxbashprompt)) {
           last_prompt = possible_prompt;
@@ -109,7 +110,7 @@ string GDBAgent_BASH::print_command(const char *expr, bool internal) const
 
 string GDBAgent_BASH::info_locals_command() const { return "V"; }
 
-string GDBAgent_BASH::pwd_command() const { return "!! pwd"; }
+string GDBAgent_BASH::pwd_command() const { return "pwd"; }
 
 string GDBAgent_BASH::watch_command(const string& expr, WatchMode w) const
 {

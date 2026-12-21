@@ -4434,10 +4434,14 @@ These preferences are effective only after a restart.\n\
 @tt \342\227\276 @rm @bf Debugger Type@rm  sets the type of the inferior debugger.\n\
     If @bf Determine Automatically...@rm  is set, the inferior debugger is set\n\
     dependent on the arguments given to @DDD@.\n\
-    With @bf GDB@rm , @DDD@ uses a GDB variant when the program needs it:\n\
+    The debuggers are grouped into families.\n\
+    With @bf gdb@rm , @DDD@ uses a GDB variant when the program needs it:\n\
         @tt -@rm  @bf gdb-multiarch@rm  for programs built for another processor,\n\
         @tt -@rm  @bf cuda-gdb@rm  for NVIDIA CUDA programs,\n\
         @tt -@rm  @bf rocgdb@rm  for AMD ROCm (HIP) programs.\n\
+    With @bf bashdb@rm , @DDD@ uses the Bash debugger variant\n\
+    the script needs:\n\
+        @tt -@rm  @bf zshdb@rm  for Zsh scripts.\n\
     Choose one of these variants to always use it.\n\
 @tt \342\227\276 @rm @bf Show Splash Screen@rm  sets whether @DDD@ shows its splash screen.\n\
 @tt \342\227\276 @rm @bf Show Tip of the Day@rm  sets whether @DDD@ shows its tip of the day.\n\
@@ -4486,15 +4490,22 @@ Click on @bf Reset@rm  to restore the saved preferences.
 @Ddd@*preferences*autoDebugger.labelString:	Debugger Type
 @Ddd@*preferences*automatic.labelString:		\
 Determine Automatically from Arguments
-@Ddd@*preferences*debugger.labelString:		
-@Ddd@*debuggerMenu*bash.labelString:		Bash
-@Ddd@*debuggerMenu*gdb.labelString:		GDB
-@Ddd@*debuggerMenu*gdb_multiarch.labelString:	gdb-multiarch
-@Ddd@*debuggerMenu*cuda_gdb.labelString:		cuda-gdb
-@Ddd@*debuggerMenu*rocgdb.labelString:		rocgdb
-@Ddd@*debuggerMenu*make.labelString:		Make
-@Ddd@*debuggerMenu*perl.labelString:		Perl
-@Ddd@*debuggerMenu.numColumns:	      	        1
+@Ddd@*preferences*gdbDebugger.labelString:	GDB
+@Ddd@*gdbDebuggerMenu*gdb.labelString:		gdb
+@Ddd@*gdbDebuggerMenu*gdb_multiarch.labelString:	gdb-multiarch
+@Ddd@*gdbDebuggerMenu*cuda_gdb.labelString:	cuda-gdb
+@Ddd@*gdbDebuggerMenu*rocgdb.labelString:		rocgdb
+@Ddd@*gdbDebuggerMenu.numColumns:	      	        1
+
+@Ddd@*preferences*shellDebugger.labelString:	Shell
+@Ddd@*shellDebuggerMenu*bashdb.labelString:	bashdb
+@Ddd@*shellDebuggerMenu*zshdb.labelString:	zshdb
+@Ddd@*shellDebuggerMenu.numColumns:	        1
+
+@Ddd@*preferences*otherDebugger.labelString:	Other
+@Ddd@*otherDebuggerMenu*make.labelString:		remake
+@Ddd@*otherDebuggerMenu*perl.labelString:		Perl
+@Ddd@*otherDebuggerMenu.numColumns:	        1
 
 @Ddd@*preferences*startupWindows.labelString:     Startup Windows
 @Ddd@*preferences*splashScreen.labelString:	@DDD@ Splash Screen

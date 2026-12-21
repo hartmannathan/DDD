@@ -246,7 +246,7 @@ z       [^a-zA-Z0-9_$]
 08[)]?{d}*[1-9]-?{_}\,{_}{d}*[1-9]-?[(]?{W}ta{W}{C}	RETURN(&rxat);
 10[ ]+		 			RETURN(&rxblanks);
 11{W}					RETURN(&rxblanks_or_tabs);
-12{_}([th]*(b|bre|brea|break|b[a-z])|cl|cle|clea|clear|d[a-z]|info{W}(li|lin|line)|ignore|cond|condition|when|stop)({W}{C})?	RETURN(&rxbreak_cmd);
+12{_}([th]*(b|bre|brea|break|b[a-z])|cl|cle|clea|clear|d[a-z]|del|dele|delet|delete|info{W}(li|lin|line)|ignore|cond|condition|when|stop)({W}{C})?	RETURN(&rxbreak_cmd);
 13{_}cd({W}{C})?			RETURN(&rxcd_cmd);
 15{C}:{C}core{C}		 	RETURN(&rxcore);
 16{_}(attach|core(-file)?)({W}{C})?	RETURN(&rxcore_cmd);
@@ -336,7 +336,7 @@ C3({w}|\001|\002)*DB<+[0-9]*>+({w}|\001|\002)* RETURN(&rxperlprompt);
 C4[^(]*::[^(]*[(][^:]*:{P}[)]:.*	RETURN(&rxperlpos);
 C5(({I}::)*{I}=)?{I}[(]{A}[)]		RETURN(&rxperlref);
 C8{_}(r|ru|run|rer|rerun|c|cont|contin|continu|continue|R|exec)({W}{C})? RETURN(&rxcont_cmd);
-C9bashdb<+[(]*[0-9]*[)]*>+{w}		RETURN(&rxbashprompt);
+C9(bash|zsh)db<+[(]*[0-9]*[)]*>+{w}		RETURN(&rxbashprompt);
 D0[(][^:]*:{P}[)]:.*	                RETURN(&rxbashpos);
 D3remake<+[(]*[.0-9]*[)]*>+[.]*{w}		RETURN(&rxmakeprompt);
 D4(<-|->|\+\+|--)?{_}[(][^:]*:{P}[)].*	                RETURN(&rxmakepos);

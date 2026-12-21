@@ -1164,8 +1164,20 @@ void _DDDExitCB(Widget w, XtPointer client_data, XtPointer call_data)
 }
 
 // `quit' has been canceled
-static void DDDQuitCanceledCB(const string&, void *)
+static void DDDQuitCanceledCB(const string& answer, void *data)
 {
+    // On a terminal, `zshdb' stops in post-mortem mode when the
+    // script ends, also after `quit'.  A second `quit' exits it.
+    // DATA is non-zero if this has been the second `quit'.
+    if (data == 0 && gdb != 0 && gdb->type() == BASH && answer.contains("Use q to quit or R to restart"))
+    {
+        Command c("quit");
+        c.callback = DDDQuitCanceledCB;
+        c.data     = (void *)1;
+        gdb_command(c);
+        return;
+    }
+
     gdb_is_exiting = false;
 }
 

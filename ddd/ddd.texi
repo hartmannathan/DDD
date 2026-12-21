@@ -1596,14 +1596,15 @@ Use
 
 @cindex Bash, invoking @DDD{} with
 @example
-@value{ddd} --bash @var{program}
+@value{ddd} --bashdb @var{program}
+@value{ddd} --zshdb @var{program}
 @value{ddd} --interpreter='@emph{path-to-debugger-bash} --debugger' @var{program}
 @end example
 
 
 @cindex GNU Make, invoking @DDD{} with
 @example
-@value{ddd} --make @var{program}
+@value{ddd} --remake @var{program}
 @value{ddd} --interpreter='@emph{path-to-debugger-make} --debugger' @var{program}
 @end example
 
@@ -1689,6 +1690,16 @@ Giving this option is equivalent to setting the @DDD{}
 @samp{autoDebugger} resource to @samp{on}.  
 @xref{Customizing Debugger Interaction}, for details.
 
+@item --bashdb
+Run the Bash debugger as inferior debugger.  For a Zsh script, @DDD{}
+invokes the Zsh debugger @command{zshdb} instead, if installed.
+@option{--bash} is an old name of this option.
+
+Giving this option is equivalent to setting the @DDD{}
+@samp{debugger} resource to @samp{bash}.  @xref{Customizing Debugger Interaction},
+for details.
+
+
 @item --button-tips
 Enable button tips.
 
@@ -1716,6 +1727,14 @@ Giving this option is equivalent to setting the @DDD{}
 for details.
 
 
+@item --cuda-gdb
+Run @command{cuda-gdb}, the @GDB{} variant for CUDA programs, as
+inferior debugger.
+
+Giving this option is equivalent to
+@option{--debugger cuda-gdb}.
+
+
 @item --data-window
 Open the data window upon start-up.
 
@@ -1740,7 +1759,8 @@ that would otherwise conflict with @DDD{} options.
 @noindent
 If you use the @option{--debugger} option, be sure that the type of
 inferior debugger is specified as well.  That is, use one of the options
-@option{--gdb} or @option{--perl} (unless the default
+@option{--bashdb}, @option{--gdb}, @option{--perl}, or
+@option{--remake} (unless the default
 setting works fine).
 
 Giving this option is equivalent to setting the @DDD{}
@@ -1816,11 +1836,21 @@ details.
 
 
 @item --gdb
-Run @GDB{} as inferior debugger.
+Run @GDB{} as inferior debugger.  For a CUDA, ROCm (HIP) or foreign
+architecture program, @DDD{} invokes @command{cuda-gdb}, @command{rocgdb}
+or @command{gdb-multiarch} instead, if installed.
 
 Giving this option is equivalent to setting the @DDD{}
 @samp{debugger} resource to @samp{gdb}.  @xref{Customizing Debugger Interaction},
 for details.
+
+
+@item --gdb-multiarch
+Run @command{gdb-multiarch}, the @GDB{} variant for programs of other
+architectures, as inferior debugger.
+
+Giving this option is equivalent to
+@option{--debugger gdb-multiarch}.
 
 
 @item --help
@@ -2009,6 +2039,15 @@ command is not found, do nothing.  This is used by the @option{--play-log}
 option.
 
 
+@item --remake
+Run @command{remake}, the GNU Make debugger, as inferior debugger.
+@option{--make} is an old name of this option.
+
+Giving this option is equivalent to setting the @DDD{}
+@samp{debugger} resource to @samp{make}.  @xref{Customizing Debugger Interaction},
+for details.
+
+
 @item --rhost @var{hostname}
 @itemx --rhost @var{username}@@@var{hostname}
 Run the inferior debugger interactively on the remote host
@@ -2019,6 +2058,14 @@ option is not used, use @var{username} as remote user name.
 Giving this option is equivalent to setting the @DDD{}
 @samp{debuggerRHost} resource to @var{hostname}.  @xref{Remote
 Debugger}, for details.
+
+
+@item --rocgdb
+Run @command{rocgdb}, the @GDB{} variant for AMD ROCm (HIP) programs, as
+inferior debugger.
+
+Giving this option is equivalent to
+@option{--debugger rocgdb}.
 
 
 @item --separate-windows
@@ -2123,6 +2170,13 @@ resource to @var{path}.  @xref{VSL Resources}, for details.
 Show a list of further options controlling the @VSL{} interpreter.  These
 options are intended for debugging purposes and are subject to change
 without further notice.
+
+
+@item --zshdb
+Run the Zsh debugger @command{zshdb} as inferior debugger.
+
+Giving this option is equivalent to
+@option{--debugger zshdb}.
 
 
 @item --
@@ -2846,17 +2900,20 @@ resource regardless of @DDD{} arguments.
 
 @defvr Resource debugger (class Debugger)
 The type of the inferior debugger to invoke 
-(@samp{bash}
-@samp{gdb}, 
-@samp{jdb}, 
-@samp{make}, 
-@samp{perl}. or
+(@samp{bash},
+@samp{gdb},
+@samp{make}, or
+@samp{perl}), or a debugger variant
+(@samp{gdb-multiarch},
+@samp{cuda-gdb},
+@samp{rocgdb}, or
+@samp{zshdb}).
 
 This resource is usually set through the 
-@option{--bash}, 
-@option{--gdb}, 
-@option{--make},  and
-@option{--perl},
+@option{--bashdb},
+@option{--gdb},
+@option{--remake}, and
+@option{--perl}
 options; @xref{Options}, for details.
 @end defvr
 

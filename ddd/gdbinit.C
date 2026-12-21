@@ -72,8 +72,10 @@ GDBAgent *new_gdb(DebuggerType type,
             assert(false);
 
 	case BASH:
-	    // Be sure to invoke the debugger.
-	    gdb_call += " --debugger";
+	    // Be sure to invoke the debugger.  `zshdb' is a debugger
+	    // already and does not know `--debugger'.
+	    if (shell_variant_name(app_data.debugger_command) == 0)
+		gdb_call += " --debugger";
 	    break;
 
 	case GDB:
@@ -255,6 +257,7 @@ DebuggerInfo::DebuggerInfo(int argc, const char * const argv[])
     get_debugger_type(app_data.debugger, fallback);
 
     static bool have_bash   = (fallback == BASH || have_cmd("bash"));
+    static bool have_zshdb  = have_cmd("zshdb");
     static bool have_perl   = (fallback == PERL || have_cmd("perl"));
 
     // 1. Check for Perl and Python scripts as given.
@@ -271,6 +274,19 @@ DebuggerInfo::DebuggerInfo(int argc, const char * const argv[])
 	{
 	    type = PERL;
 	    return;
+	}
+
+	// Zsh scripts are debugged with `zshdb', a Bash debugger
+	// variant; see shell_variant().  Check Zsh before Bash, since
+	// is_bash_file() also accepts `#! zsh'.
+	if (is_zsh_file(arg))
+	{
+	    if (have_zshdb)
+	    {
+		type = BASH;
+		return;
+	    }
+	    continue;
 	}
 
 	if (have_bash && is_bash_file(arg))
@@ -364,7 +380,6 @@ DebuggerInfo::DebuggerInfo(int argc, const char * const argv[])
 	}
     }
 
-
     // 7. Use fallback.
 
     arg = "";
@@ -386,6 +401,7 @@ static struct table {
 } debuggers[] =
 {
     { BASH, "bash" },
+    { BASH, "zshdb" },         // Zsh debugger, a Bash debugger variant
     { GDB,  "gdb"  },
     { GDB,  "gdb-multiarch" }, // if plain gdb is not installed
     { MAKE, "make" },
@@ -471,3 +487,36 @@ const char *gdb_variant_name(const string& debugger)
 
     return 0;
 }
+
+const char *shell_variant(const string& program)
+{
+    if (program.empty())
+        return 0;
+
+    if (is_zsh_file(program) && have_cmd("zshdb"))
+        return "zshdb";
+
+    return 0;
+}
+
+const char *shell_variant_name(const string& debugger)
+{
+    static const char *const variants[] = { "zshdb" };
+
+    const string name = command_name(debugger);
+    for (const char *variant : variants)
+        if (name == variant)
+            return variant;
+
+    return 0;
+}
+
+const char *debugger_variant_name(const string& debugger)
+{
+    const char *variant = gdb_variant_name(debugger);
+    if (variant == 0)
+        variant = shell_variant_name(debugger);
+
+    return variant;
+}
+

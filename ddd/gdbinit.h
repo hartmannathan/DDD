@@ -64,5 +64,20 @@ extern const char *gdb_variant(const string& program);
 // DEBUGGER names, or 0 if it names none (e.g. plain `gdb')
 extern const char *gdb_variant_name(const string& debugger);
 
+// Return the Bash debugger variant to debug the shell script PROGRAM
+// with: `zshdb' for Zsh scripts.  Return 0 if the Bash debugger fits
+// or the variant is not installed.
+extern const char *shell_variant(const string& program);
+
+// The Bash debugger variant (`zshdb') that DEBUGGER names, or 0 if it
+// names none (e.g. plain `bash')
+extern const char *shell_variant_name(const string& debugger);
+
+// The GDB or Bash debugger variant that DEBUGGER names, or 0
+extern const char *debugger_variant_name(const string& debugger);
+
+
+
+
 #endif // _DDD_gdbinit_h
 // DON'T ADD ANYTHING BEHIND THIS #endif

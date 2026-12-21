@@ -99,10 +99,14 @@ void show_invocation(const string& gdb_command, std::ostream& os)
 
     // Set up DDD options
     static const char *options_string[] = {
-	"  --bash             Invoke Bash as inferior debugger.",
 	"  --gdb              Invoke GDB as inferior debugger.",
-	"  --make             Invoke remake (GNU Make) inferior debugger.",
+	"  --gdb-multiarch    Invoke GDB for multiple architectures.",
+	"  --cuda-gdb         Invoke CUDA-GDB as inferior debugger.",
+	"  --rocgdb           Invoke ROCgdb as inferior debugger.",
+	"  --bashdb           Invoke the Bash debugger.",
+	"  --zshdb            Invoke the Zsh debugger.",
 	"  --perl             Invoke Perl as inferior debugger.",
+	"  --remake           Invoke remake (GNU Make) inferior debugger.",
 	"  --debugger CMD     Invoke inferior debugger as CMD.",
 	"  --host USER@HOST   Run inferior debugger on HOST.",
 	"  --rhost USER@HOST  Like --host, but use a rlogin connection.",

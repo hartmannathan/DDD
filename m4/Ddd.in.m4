@@ -3339,10 +3339,14 @@ ITEM LBL(Keyboard Focus) sets the keyboard focus policy.\n\
 ITEM LBL(Debugger Type) sets the type of the inferior debugger.\n\
     If LBL(Determine Automatically...) is set, the inferior debugger is set\n\
     dependent on the arguments given to DDD.\n\
-    With LBL(GDB), DDD uses a GDB variant when the program needs it:\n\
+    The debuggers are grouped into families.\n\
+    With LBL(gdb), DDD uses a GDB variant when the program needs it:\n\
         SUBITEM LBL(gdb-multiarch) for programs built for another processor,\n\
         SUBITEM LBL(cuda-gdb) for NVIDIA CUDA programs,\n\
         SUBITEM LBL(rocgdb) for AMD ROCm (HIP) programs.\n\
+    With LBL(bashdb), DDD uses the Bash debugger variant\n\
+    the script needs:\n\
+        SUBITEM LBL(zshdb) for Zsh scripts.\n\
     Choose one of these variants to always use it.\n\
 ITEM LBL(Show Splash Screen) sets whether DDD shows its splash screen.\n\
 ITEM LBL(Show Tip of the Day) sets whether DDD shows its tip of the day.\n\
@@ -3391,15 +3395,22 @@ Ddd*keyboardFocusMenu*pointer.labelString:	Point to Type
 Ddd*preferences*autoDebugger.labelString:	Debugger Type
 Ddd*preferences*automatic.labelString:		\
 Determine Automatically from Arguments
-Ddd*preferences*debugger.labelString:		
-Ddd*debuggerMenu*bash.labelString:		Bash
-Ddd*debuggerMenu*gdb.labelString:		GDB
-Ddd*debuggerMenu*gdb_multiarch.labelString:	gdb-multiarch
-Ddd*debuggerMenu*cuda_gdb.labelString:		cuda-gdb
-Ddd*debuggerMenu*rocgdb.labelString:		rocgdb
-Ddd*debuggerMenu*make.labelString:		Make
-Ddd*debuggerMenu*perl.labelString:		Perl
-Ddd*debuggerMenu.numColumns:	      	        1
+Ddd*preferences*gdbDebugger.labelString:	GDB
+Ddd*gdbDebuggerMenu*gdb.labelString:		gdb
+Ddd*gdbDebuggerMenu*gdb_multiarch.labelString:	gdb-multiarch
+Ddd*gdbDebuggerMenu*cuda_gdb.labelString:	cuda-gdb
+Ddd*gdbDebuggerMenu*rocgdb.labelString:		rocgdb
+Ddd*gdbDebuggerMenu.numColumns:	      	        1
+
+Ddd*preferences*shellDebugger.labelString:	Shell
+Ddd*shellDebuggerMenu*bashdb.labelString:	bashdb
+Ddd*shellDebuggerMenu*zshdb.labelString:	zshdb
+Ddd*shellDebuggerMenu.numColumns:	        1
+
+Ddd*preferences*otherDebugger.labelString:	Other
+Ddd*otherDebuggerMenu*make.labelString:		remake
+Ddd*otherDebuggerMenu*perl.labelString:		Perl
+Ddd*otherDebuggerMenu.numColumns:	        1
 
 Ddd*preferences*startupWindows.labelString:     Startup Windows
 Ddd*preferences*splashScreen.labelString:	DDD Splash Screen

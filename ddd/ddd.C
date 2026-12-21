@@ -463,30 +463,56 @@ static XrmOptionDescRec options[] = {
 { XRMOPTSTR("-automatic-debugger"),    XRMOPTSTR(XtNautoDebugger),         
                                         XrmoptionNoArg,  XPointer(ON) },
 
-{ XRMOPTSTR("--bash"),                 XRMOPTSTR(XtNdebugger),             
+{ XRMOPTSTR("--bashdb"),                XRMOPTSTR(XtNdebugger),
                                         XrmoptionNoArg,  XPointer("bash") },
-{ XRMOPTSTR("-bash"),                  XRMOPTSTR(XtNdebugger),             
+{ XRMOPTSTR("-bashdb"),                 XRMOPTSTR(XtNdebugger),
                                         XrmoptionNoArg,  XPointer("bash") },
 
-{ XRMOPTSTR("--gdb"),                  XRMOPTSTR(XtNdebugger),             
+{ XRMOPTSTR("--zshdb"),                 XRMOPTSTR(XtNdebugger),
+                                        XrmoptionNoArg,  XPointer("zshdb") },
+{ XRMOPTSTR("-zshdb"),                  XRMOPTSTR(XtNdebugger),
+                                        XrmoptionNoArg,  XPointer("zshdb") },
+
+{ XRMOPTSTR("--gdb"),                   XRMOPTSTR(XtNdebugger),
                                         XrmoptionNoArg,  XPointer("gdb") },
-{ XRMOPTSTR("-gdb"),                   XRMOPTSTR(XtNdebugger),             
+{ XRMOPTSTR("-gdb"),                    XRMOPTSTR(XtNdebugger),
                                         XrmoptionNoArg,  XPointer("gdb") },
 
-{ XRMOPTSTR("--jdb"),                  XRMOPTSTR(XtNdebugger),             
-                                        XrmoptionNoArg,  XPointer("jdb") },
-{ XRMOPTSTR("-jdb"),                   XRMOPTSTR(XtNdebugger),             
-                                        XrmoptionNoArg,  XPointer("jdb") },
+{ XRMOPTSTR("--gdb-multiarch"),         XRMOPTSTR(XtNdebugger),
+                                        XrmoptionNoArg,  XPointer("gdb-multiarch") },
+{ XRMOPTSTR("-gdb-multiarch"),          XRMOPTSTR(XtNdebugger),
+                                        XrmoptionNoArg,  XPointer("gdb-multiarch") },
 
-{ XRMOPTSTR("--make"),                 XRMOPTSTR(XtNdebugger),             
+{ XRMOPTSTR("--cuda-gdb"),              XRMOPTSTR(XtNdebugger),
+                                        XrmoptionNoArg,  XPointer("cuda-gdb") },
+{ XRMOPTSTR("-cuda-gdb"),               XRMOPTSTR(XtNdebugger),
+                                        XrmoptionNoArg,  XPointer("cuda-gdb") },
+
+{ XRMOPTSTR("--rocgdb"),                XRMOPTSTR(XtNdebugger),
+                                        XrmoptionNoArg,  XPointer("rocgdb") },
+{ XRMOPTSTR("-rocgdb"),                 XRMOPTSTR(XtNdebugger),
+                                        XrmoptionNoArg,  XPointer("rocgdb") },
+
+{ XRMOPTSTR("--remake"),                XRMOPTSTR(XtNdebugger),
                                         XrmoptionNoArg,  XPointer("make") },
-{ XRMOPTSTR("-make"),                  XRMOPTSTR(XtNdebugger),             
+{ XRMOPTSTR("-remake"),                 XRMOPTSTR(XtNdebugger),
                                         XrmoptionNoArg,  XPointer("make") },
 
-{ XRMOPTSTR("--perl"),                 XRMOPTSTR(XtNdebugger),             
+{ XRMOPTSTR("--perl"),                  XRMOPTSTR(XtNdebugger),
                                         XrmoptionNoArg,  XPointer("perl") },
-{ XRMOPTSTR("-perl"),                  XRMOPTSTR(XtNdebugger),             
+{ XRMOPTSTR("-perl"),                   XRMOPTSTR(XtNdebugger),
                                         XrmoptionNoArg,  XPointer("perl") },
+
+// Old names of `--bashdb' and `--remake'
+{ XRMOPTSTR("--bash"),                  XRMOPTSTR(XtNdebugger),
+                                        XrmoptionNoArg,  XPointer("bash") },
+{ XRMOPTSTR("-bash"),                   XRMOPTSTR(XtNdebugger),
+                                        XrmoptionNoArg,  XPointer("bash") },
+
+{ XRMOPTSTR("--make"),                  XRMOPTSTR(XtNdebugger),
+                                        XrmoptionNoArg,  XPointer("make") },
+{ XRMOPTSTR("-make"),                   XRMOPTSTR(XtNdebugger),
+                                        XrmoptionNoArg,  XPointer("make") },
 
 { XRMOPTSTR("--trace"),                XRMOPTSTR(XtNtrace),                
                                         XrmoptionNoArg,  XPointer(ON) },
@@ -1377,28 +1403,44 @@ static MMDesc keyboard_focus_menu [] =
     MMEnd
 };
 
-static Widget set_debugger_bash_w;
+// The debuggers are grouped into families, one row each.  The first
+// entry of a family lets DDD pick the variant the program needs.
 static Widget set_debugger_gdb_w;
 static Widget set_debugger_gdb_multiarch_w;
 static Widget set_debugger_cuda_gdb_w;
 static Widget set_debugger_rocgdb_w;
-static Widget set_debugger_make_w;
-static Widget set_debugger_perl_w;
-static MMDesc debugger_menu [] = 
+static MMDesc gdb_debugger_menu [] =
 {
-    { "bash", MMToggle, { dddSetDebuggerCB, XtPointer(BASH) },
-      0, &set_debugger_bash_w, 0, 0 },
     { "gdb", MMToggle, { dddSetDebuggerCB, XtPointer(GDB) },
       0, &set_debugger_gdb_w, 0, 0 },
     { "gdb_multiarch", MMToggle,
-      { dddSetGDBVariantCB, XtPointer((void *)"gdb-multiarch") },
+      { dddSetDebuggerVariantCB, XtPointer((void *)"gdb-multiarch") },
       0, &set_debugger_gdb_multiarch_w, 0, 0 },
     { "cuda_gdb", MMToggle,
-      { dddSetGDBVariantCB, XtPointer((void *)"cuda-gdb") },
+      { dddSetDebuggerVariantCB, XtPointer((void *)"cuda-gdb") },
       0, &set_debugger_cuda_gdb_w, 0, 0 },
     { "rocgdb", MMToggle,
-      { dddSetGDBVariantCB, XtPointer((void *)"rocgdb") },
+      { dddSetDebuggerVariantCB, XtPointer((void *)"rocgdb") },
       0, &set_debugger_rocgdb_w, 0, 0 },
+    MMEnd
+};
+
+static Widget set_debugger_bash_w;
+static Widget set_debugger_zshdb_w;
+static MMDesc shell_debugger_menu [] =
+{
+    { "bashdb", MMToggle, { dddSetDebuggerCB, XtPointer(BASH) },
+      0, &set_debugger_bash_w, 0, 0 },
+    { "zshdb", MMToggle,
+      { dddSetDebuggerVariantCB, XtPointer((void *)"zshdb") },
+      0, &set_debugger_zshdb_w, 0, 0 },
+    MMEnd
+};
+
+static Widget set_debugger_make_w;
+static Widget set_debugger_perl_w;
+static MMDesc other_debugger_menu [] =
+{
     { "make", MMToggle, { dddSetDebuggerCB, XtPointer(MAKE) },
       0, &set_debugger_make_w, 0, 0 },
     { "perl", MMToggle, { dddSetDebuggerCB, XtPointer(PERL) },
@@ -1460,10 +1502,10 @@ static MMDesc startup_preferences_menu [] =
     { "cutCopyPaste",    MMRadioPanel,  MMNoCB, cut_copy_paste_menu, 0, 0, 0 },
     { "selectAll",       MMRadioPanel,  MMNoCB, select_all_menu, 0, 0, 0 },
     { "keyboardFocus",   MMRadioPanel,  MMNoCB, keyboard_focus_menu, 0, 0, 0 },
-    { "autoDebugger",    MMButtonPanel, MMNoCB,
-                                        auto_debugger_menu, 0, 0, 0 },
-    { "debugger",        MMRadioPanel,  MMNoCB,
-                                              debugger_menu, 0, 0, 0 },
+    { "autoDebugger",    MMButtonPanel, MMNoCB, auto_debugger_menu, 0, 0, 0 },
+    { "gdbDebugger",     MMRadioPanel,  MMNoCB, gdb_debugger_menu, 0, 0, 0 },
+    { "shellDebugger",   MMRadioPanel,  MMNoCB, shell_debugger_menu, 0, 0, 0 },
+    { "otherDebugger",   MMRadioPanel,  MMNoCB, other_debugger_menu, 0, 0, 0 },
     { "startupWindows",  MMButtonPanel, MMNoCB, startup_menu, 0, 0, 0 },
     MMEnd
 };
@@ -2295,10 +2337,12 @@ ddd_exit_t pre_main_loop(int argc, char *argv[])
         {
             app_data.debugger_command = gdb_name.chars();
         }
-        else if (debugger_type == GDB && !app_data.auto_debugger
-                 && gdb_variant_name(app_data.debugger) != 0)
+        else if (!app_data.auto_debugger
+                 && ((debugger_type == GDB && gdb_variant_name(app_data.debugger) != 0)
+                     || (debugger_type == BASH && shell_variant_name(app_data.debugger) != 0)))
         {
-            // A GDB variant chosen in the preferences, such as `cuda-gdb'
+            // A debugger variant chosen in the preferences, such as
+            // `cuda-gdb' or `zshdb'
             app_data.debugger_command = app_data.debugger;
         }
         else
@@ -2338,6 +2382,14 @@ ddd_exit_t pre_main_loop(int argc, char *argv[])
             program = saved_options[1];
 
         const char *variant = gdb_variant(program);
+        if (variant != 0)
+            app_data.debugger_command = variant;
+    }
+
+    // Likewise, use `zshdb' for Zsh scripts
+    if (default_debugger_command && debugger_type == BASH && gdb_host.empty() && app_data.play_log == 0)
+    {
+        const char *variant = shell_variant(info.arg);
         if (variant != 0)
             app_data.debugger_command = variant;
     }
@@ -3876,8 +3928,12 @@ void update_options()
     const string gdb_variant = debugger_type != GDB ? "" :
         gdb_variant_name(app_data.debugger) != 0 ?
         gdb_variant_name(app_data.debugger) : "gdb";
+    const string shell_variant = debugger_type != BASH ? "" :
+        shell_variant_name(app_data.debugger) != 0 ?
+        shell_variant_name(app_data.debugger) : "bash";
 
-    set_toggle(set_debugger_bash_w, debugger_type == BASH);
+    set_toggle(set_debugger_bash_w,  shell_variant == "bash");
+    set_toggle(set_debugger_zshdb_w, shell_variant == "zshdb");
     set_toggle(set_debugger_gdb_w,           gdb_variant == "gdb");
     set_toggle(set_debugger_gdb_multiarch_w, gdb_variant == "gdb-multiarch");
     set_toggle(set_debugger_cuda_gdb_w,      gdb_variant == "cuda-gdb");
@@ -4401,7 +4457,11 @@ static void ResetStartupPreferencesCB(Widget, XtPointer, XtPointer)
 
     DebuggerType debugger_type;
     bool type_ok = get_debugger_type(initial_app_data.debugger, debugger_type);
-    notify_set_toggle(set_debugger_bash_w, type_ok && debugger_type == BASH);
+    const string shell_variant = !type_ok || debugger_type != BASH ? "" :
+        shell_variant_name(initial_app_data.debugger) != 0 ?
+        shell_variant_name(initial_app_data.debugger) : "bash";
+    notify_set_toggle(set_debugger_bash_w,  shell_variant == "bash");
+    notify_set_toggle(set_debugger_zshdb_w, shell_variant == "zshdb");
     const string gdb_variant = !type_ok || debugger_type != GDB ? "" :
         gdb_variant_name(initial_app_data.debugger) != 0 ?
         gdb_variant_name(initial_app_data.debugger) : "gdb";
@@ -5485,8 +5545,10 @@ static void gdb_echo_detectedHP(Agent *, void *, void *call_data)
             set_status(gdb->title() + " is running in echo mode.");
 
             // Attempt to disable echo mode explicitly via stty command.
-            gdb_command(gdb->shell_command("stty -echo -onlcr"), 0, 0,
-                        false, false, COMMAND_PRIORITY_AGAIN);
+            // Not for the Bash debugger family
+            if (gdb->type() != BASH)
+                gdb_command(gdb->shell_command("stty -echo -onlcr"), 0, 0,
+                            false, false, COMMAND_PRIORITY_AGAIN);
         }
         else
         {
@@ -7063,20 +7125,33 @@ static void setup_options(int& argc, const char *argv[],
             gdb_name_is_command = true;
         }
 
-#if FIXED
-        if ( arg == "-mdb" || arg == "--mdb" )
-          arg = "--make";
-        else if ( arg == "-bashdb" || arg == "--bashdb" )
-          arg = "--bash";
-#endif
+        // Old names of `--bashdb' and `--remake'
+        if (arg == "--bash" || arg == "-bash")
+            arg = "--bashdb";
+        else if (arg == "--make" || arg == "-make")
+            arg = "--remake";
 
-        if ( arg == "--bash"    || arg == "-bash" 
-             || arg == "--gdb"  || arg == "-gdb"
-             || arg == "--make" || arg == "-make"
-             || arg == "--perl" || arg == "-perl")
+        if (arg == "--bashdb"    || arg == "-bashdb"
+            || arg == "--gdb"    || arg == "-gdb"
+            || arg == "--remake" || arg == "-remake"
+            || arg == "--perl"   || arg == "-perl")
         {
+            // A debugger family.  DDD chooses the command, such as
+            // `cuda-gdb' for a CUDA program or `zshdb' for a Zsh script.
             gdb_name = arg.after('-', -1);
             gdb_name_is_command = false;
+        }
+        else if (arg == "--gdb-multiarch" || arg == "-gdb-multiarch"
+                 || arg == "--cuda-gdb"   || arg == "-cuda-gdb"
+                 || arg == "--rocgdb"     || arg == "-rocgdb"
+                 || arg == "--zshdb"      || arg == "-zshdb")
+        {
+            // A specific debugger variant; like `--debugger NAME'
+            const char *name = argv[i];
+            while (*name == '-')
+                name++;
+            gdb_name = name;
+            gdb_name_is_command = true;
         }
 
         if (arg == "--PLAY")
@@ -7301,6 +7376,7 @@ static void setup_options()
     set_sensitive(signals_w,   gdb->type() == GDB);
 
     set_sensitive(set_debugger_bash_w, have_cmd("bashdb"));
+    set_sensitive(set_debugger_zshdb_w, have_cmd("zshdb"));
     set_sensitive(set_debugger_gdb_w,  have_cmd("gdb"));
     set_sensitive(set_debugger_gdb_multiarch_w, have_cmd("gdb-multiarch"));
     set_sensitive(set_debugger_cuda_gdb_w,      have_cmd("cuda-gdb"));

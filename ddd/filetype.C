@@ -543,6 +543,21 @@ bool is_bash_file(const string& file_name)
     return false;
 }
 
+// A Zsh file is a standard source file which ends in '.zsh' or
+// has #! zsh.  Since `#! zsh' contains `sh', each Zsh file is a Bash
+// file as well; check for Zsh first.
+bool is_zsh_file(const string& file_name)
+{
+    if (!is_source_file(file_name))
+	return false;
+
+    if (file_name.contains(".zsh", -1)
+	|| has_hashbang(file_name, "zsh"))
+	return true;
+
+    return false;
+}
+
 // A GNU Makefile is a standard source file that usually has the name
 // Makefile, GNUmakefilestarts that way or ends `.mk' or `.mak'
 bool is_make_file(const string& file_name)

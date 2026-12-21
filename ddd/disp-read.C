@@ -437,7 +437,7 @@ bool is_break_cmd (const string& cmd)
 	"[ \t]*"
 	"("
 	"[th]*(b|br|bre|brea|break|b[a-z])"
-	"|cl|cle|clea|clear|d[a-z]"
+	"|cl|cle|clea|clear|d[a-z]|del|dele|delet|delete"
 	"|info[ \t]+(li|lin|line)"
 	"|ignore"
 	"|cond|condition"

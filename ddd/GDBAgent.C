@@ -827,6 +827,18 @@ void GDBAgent::handle_echo(string& answer)
 		// Ignore '\r' in comparisons
 		i++;
 	    }
+	    else if (answer[i] == '\033')
+	    {
+		// Ignore escape sequences in comparisons, such as the
+		// `bracketed paste' sequences `\e[?2004l' that the Zsh
+		// line editor (used by `zshdb') wraps around each echo.
+		// As in strip_control(), skip up to the next letter.
+		i++;
+		while (i < int(answer.length()) && !isalpha(answer[i]))
+		    i++;
+		if (i < int(answer.length()))
+		    i++;
+	    }
 	    else if (answer[i] == last_written[e])
 	    {
 		i++, e++;
@@ -870,7 +882,7 @@ void GDBAgent::handle_echo(string& answer)
 	    // not echo short interludes like `yes\n', `no\n' or `^C'.
 	    const unsigned int ECHO_THRESHOLD = 4;
 
-	    if (last_written.length() > ECHO_THRESHOLD)
+	    if (last_written.length() > ECHO_THRESHOLD && type() != BASH)
 	    {
 		// No more echos - disable echo detection until re-activated
 		callHandlers(EchoDetected, (void *)false);
@@ -1889,9 +1901,13 @@ string GDBAgent::clear_command(string pos, bool clear_next, int first_bp)
     {
         switch (type())
         {
-        case BASH:
         case GDB:
             return "clear " + pos;
+
+        case BASH:
+            // `zshdb' has no `clear' command; delete the breakpoints
+            // by number, as below.  `bashdb' understands that, too.
+            break;
 
         case PERL:
             if (line_no > 0 && source_view->file_matches(file, source_view->name_of_file()))
