@@ -3558,8 +3558,12 @@ void DataDisp::read_number_and_name(string& answer, string& nr, string& name)
 	if (gdb->has_display_command())
 	{
 	    // Fetch number from `display' output
+	    // Older debuggers list `N: NAME'; newer ones (e.g. bashdb 5.x)
+	    // list `N: NAME = VALUE'.
 	    string ans = gdb_question(gdb->display_command(), -1);
-	    int index  = ans.index(name + "\n", -1);
+	    int index  = ans.index(": " + name + " = ", -1);
+	    if (index < 0)
+		index = ans.index(name + "\n", -1);
 	    if (index > 0)
 	    {
 		while (index > 0 && ans[index - 1] != '\n')
