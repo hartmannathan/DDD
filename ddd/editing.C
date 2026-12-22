@@ -809,6 +809,7 @@ void gdbCommandCB(Widget w, XtPointer client_data, XtPointer call_data)
 
 void gdb_button_command(const string& command, Widget origin)
 {
+    (void) origin;
     if (command.contains("..."))
     {
 	set_current_line(command.before("...") + " ");

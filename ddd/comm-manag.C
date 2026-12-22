@@ -2429,7 +2429,7 @@ static void extra_completed (std::vector<string>& answers,
 
 static string answer_buffer = "";
 
-static void AsyncAnswerHP(Agent *source, void *, void *call_data)
+static void AsyncAnswerHP(Agent *, void *, void *call_data)
 {
     const string& answer = *((const string *)call_data);
     _gdb_out(answer);

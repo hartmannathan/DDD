@@ -303,7 +303,6 @@ void config_set_defaults()
 // Read configuration file into app_data.
 int config_set_app_data(const char *filename)
 {
-    const char *res;
     AppDataFormat *adf;
 
     cfg.read(filename);
@@ -311,9 +310,10 @@ int config_set_app_data(const char *filename)
     {
         // Extract configuration info from setting file.
         // Check that setting file version matches DDD version.
-        res = cfg.get("version");
+        const char *res = cfg.get("version");
 
         // ignore version
+        (void) res;
         // if (strcmp (res, DDD_VERSION) != 0)
         //     return ERR_CONFIG_INCORRECT_VERSION;
 
