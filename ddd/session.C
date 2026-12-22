@@ -1075,7 +1075,7 @@ void RestartDebuggerCB(Widget, XtPointer, XtPointer)
     switch (gdb->type())
     {
     case BASH:
-	GDBAgent_PERL_settings = (char *) settings.chars();
+	GDBAgent_BASH_settings = (char *) settings.chars();
 	break;
 
     case GDB:

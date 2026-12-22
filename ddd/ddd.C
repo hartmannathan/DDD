@@ -3434,8 +3434,7 @@ static void set_shortcut_menu(DataDisp *data_disp)
         case DEBUGGER_INVALID: display_shortcuts = ""; break;
         case BASH: display_shortcuts = app_data.bash_display_shortcuts; break;
         case GDB:  display_shortcuts = app_data.gdb_display_shortcuts;  break;
-        case MAKE: display_shortcuts = app_data.bash_display_shortcuts; break;
-        //    case MAKE: display_shortcuts = app_data.make_display_shortcuts; break;
+        case MAKE: display_shortcuts = app_data.make_display_shortcuts; break;
         case PERL: display_shortcuts = app_data.perl_display_shortcuts; break;
     }
     set_shortcut_menu(data_disp, display_shortcuts);

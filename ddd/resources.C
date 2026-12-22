@@ -364,6 +364,16 @@ XtResource ddd_resources[] = {
     },
 
     {
+        XTRESSTR(XtNmakeDisplayShortcuts),
+        XTRESSTR(XtCDisplayShortcuts),
+        XtRString,
+        sizeof(String),
+        XtOffsetOf(AppData, make_display_shortcuts),
+        XtRString,
+        XtPointer("")
+    },
+
+    {
         XTRESSTR(XtNperlDisplayShortcuts),
         XTRESSTR(XtCDisplayShortcuts),
         XtRString,
