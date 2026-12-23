@@ -25,6 +25,7 @@
 #include <Xm/ScrollBar.h>
 #include <Xm/Form.h>
 #include <Xm/CutPaste.h>
+#include <X11/Xatom.h>
 #include <X11/Xft/Xft.h>
 #include <X11/IntrinsicP.h>
 #include <X11/keysym.h>
@@ -260,6 +261,7 @@ typedef struct CtvCtx
     int has_sel = 0;
     Utf8Pos caret = 0;
     int caret_visible = 1;
+    bool owns_primary = false;
 
     // Widgets
     Widget scrolledWindow = 0;
@@ -1565,6 +1567,89 @@ static Boolean copy_selection_to_clipboard(Widget w, CtvCtx *ctx, Time time)
     return True;
 }
 
+// PRIMARY selection
+
+/*! \internal Convert the selection for a requestor. */
+static Boolean convert_primary(Widget w, Atom *selection, Atom *target, Atom *type, XtPointer *value,
+                               unsigned long *length, int *format)
+{
+    CtvCtx *ctx = get_ctx(w);
+    if (!ctx  || !ctx->has_sel || ctx->sel_start >= ctx->sel_end || !ctx->text || *selection != XA_PRIMARY)
+        return False;
+
+    Display *dpy = XtDisplay(w);
+    Atom targets_atom = XInternAtom(dpy, "TARGETS", False);
+    Atom utf8_atom    = XInternAtom(dpy, "UTF8_STRING", False);
+    Atom text_atom    = XInternAtom(dpy, "TEXT", False);
+
+    if (*target == targets_atom)
+    {
+        Atom *targets = (Atom *)XtMalloc(4 * sizeof(Atom));
+        targets[0] = targets_atom;
+        targets[1] = utf8_atom;
+        targets[2] = XA_STRING;
+        targets[3] = text_atom;
+
+        *type   = XA_ATOM;
+        *value  = (XtPointer)targets;
+        *length = 4;
+        *format = 32;
+        return True;
+    }
+
+    if (*target != utf8_atom && *target != XA_STRING && *target != text_atom)
+        return False;
+
+    unsigned long len = (unsigned long)(ctx->sel_end - ctx->sel_start);
+    char *buf = XtMalloc(len + 1);
+    memcpy(buf, ctx->text + ctx->sel_start, len);
+    buf[len] = '\0';
+
+    *type   = (*target == XA_STRING) ? XA_STRING : utf8_atom;
+    *value  = (XtPointer)buf;
+    *length = len;
+    *format = 8;
+    return True;
+}
+
+/*! \internal Another client took PRIMARY: drop our selection, like XmText. */
+static void lose_primary(Widget w, Atom *)
+{
+    CtvCtx *ctx = get_ctx(w);
+    if (!ctx)
+        return;
+
+    ctx->owns_primary = false;
+    if (ctx->has_sel)
+    {
+        ctx->has_sel = 0;
+        ctx->sel_start = ctx->sel_end = ctx->caret;
+        ctx->dragging = 0;
+        queue_redraw(ctx);
+    }
+}
+
+/*! \internal Own PRIMARY if there is a selection, else give it up. */
+static void update_primary(Widget w, CtvCtx *ctx, Time time)
+{
+    if (!ctx || !XtIsRealized(w))
+        return;
+
+    if (time == CurrentTime || time == 0)
+        time = XtLastTimestampProcessed(XtDisplay(w));
+
+    if (ctx->has_sel && ctx->sel_end > ctx->sel_start)
+    {
+        ctx->owns_primary = XtOwnSelection(w, XA_PRIMARY, time,
+                           convert_primary, lose_primary, nullptr);
+    }
+    else if (ctx->owns_primary)
+    {
+        XtDisownSelection(w, XA_PRIMARY, time);
+        ctx->owns_primary = false;
+    }
+}
+
 /*! \internal Queue an immediate redraw of the full widget (used after state changes). */
 static void queue_redraw(CtvCtx *ctx)
 {
@@ -2555,12 +2640,12 @@ int XmhColorTextViewGetSelectionPosition(Widget w, Utf8Pos *left, Utf8Pos *right
  */
 void XmhColorTextViewClearSelection(Widget w, Time time)
 {
-    (void)time;
     CtvCtx *ctx = get_ctx(w);
     if (!ctx)
         return;
     ctx->has_sel = 0;
     ctx->sel_start = ctx->sel_end = ctx->caret;
+    update_primary(w, ctx, time);
     queue_redraw(ctx);
 }
 
@@ -3085,7 +3170,6 @@ int XmhColorTextViewGetLineHeight(Widget w)
 
 int XmhColorTextViewSetSelection(Widget w, Utf8Pos start, Utf8Pos end, Time time)
 {
-    (void)time;
     CtvCtx *ctx = get_ctx(w);
     if (!ctx)
         return 0;
@@ -3103,6 +3187,7 @@ int XmhColorTextViewSetSelection(Widget w, Utf8Pos start, Utf8Pos end, Time time
     ctx->has_sel    = (end > start);
     ctx->sel_anchor = start;  // anchor like XmText
     ctx->caret      = end;    // caret at end of selection
+    update_primary(w, ctx, time);
 
     // Ensure visible and redraw
     XmhColorTextViewShowPosition(w, ctx->caret);
@@ -3163,8 +3248,9 @@ static void ExtendEndAction(Widget w, XEvent *event, String *params, Cardinal *n
     // 2. Commit the selection: stop dragging/extending
     ctx->dragging = 0;
 
-    // "gain_primary_callback" is called it here to indicate that the selection
-    // is finalized and PRIMARY should be owned.
+    // The selection is finalized: own PRIMARY, then tell DDD via
+    // "gain_primary_callback".
+    update_primary(w, ctx, event_time(event, XtDisplay(w)));
     CtvTextRec *tw = (CtvTextRec*)w;
     if (tw->ctvtext.gain_primary_callback)
         XtCallCallbackList(ctx->textWidget, tw->ctvtext.gain_primary_callback, nullptr);
