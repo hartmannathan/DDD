@@ -4724,7 +4724,10 @@ void DataDisp::delete_displaySQ(std::vector<int>& display_nrs, bool verbose,
 	for (int i = 0; i < int(display_nrs.size()); i++)
 	{
 	    if (display_nrs[i] > 0)
+	    {
 		cmd += " " + itostring(display_nrs[i]);
+		deleted_data_displays++;
+	    }
 	}
     }
 
